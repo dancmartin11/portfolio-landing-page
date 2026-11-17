@@ -1,10 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>About — Dan Castillo | Engineer · Strategist · Builder</title>
-<meta name="description" content="I'm a hybrid — Analytics Engineer, Data Scientist, and operator. I build data systems that change how companies decide." />
+<meta name="theme-color" content="#09090b" />
+<meta name="author" content="Dan Castillo" />
+<!-- Canonical URL is omitted until the production domain is confirmed. -->
+<title>About | Dan Castillo</title>
+<meta name="description" content="Dan Castillo is a Toronto data scientist with a finance background, enterprise data engineering experience, and postgraduate study in artificial intelligence." />
+<meta property="og:title" content="About | Dan Castillo" />
+<meta property="og:description" content="Finance background, engineering mindset, and current study in artificial intelligence and machine learning. Based in Toronto." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_CA" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="About | Dan Castillo" />
+<meta name="twitter:description" content="Data scientist in Toronto. Finance, data engineering, and applied machine learning." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -13,322 +24,302 @@
 </head>
 <body>
 
-<!-- NAV -->
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="nav">
-  <div class="container" style="display:flex; align-items:center; justify-content:space-between; height:64px;">
-    <a href="index.html" style="display:flex; align-items:center; gap:0.6rem;">
-      <span class="logo-mark">DC</span>
-      <span style="font-weight:600; letter-spacing:-0.02em;">Dan Castillo <span style="color:var(--text-muted); font-weight:400;">/ Data Systems</span></span>
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">
+      <span class="logo-mark" aria-hidden="true">DC</span>
+      <span>Dan Castillo <span class="brand-meta">/ AI &amp; Data</span></span>
     </a>
-    <nav class="nav-links-desktop" style="display:flex; align-items:center; gap:0.25rem;">
+    <nav class="nav-links-desktop" aria-label="Primary">
       <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="work.html">Projects</a>
       <a class="nav-link" href="services.html">Services</a>
-      <a class="nav-link" href="work.html">Work</a>
-      <a class="nav-link active" href="about.html">About</a>
+      <a class="nav-link active" href="about.html" aria-current="page">About</a>
       <a class="nav-link" href="contact.html">Contact</a>
-      <a class="btn btn-primary" href="contact.html" style="margin-left:0.75rem;">Book an intro call →</a>
+      <a class="btn btn-primary nav-cta" href="contact.html">Let's connect</a>
     </nav>
-    <button class="menu-toggle btn btn-secondary" aria-expanded="false" aria-controls="mobileMenu" style="padding:0.5rem 0.75rem;">Menu</button>
+    <button class="menu-toggle btn btn-secondary" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">Menu</button>
   </div>
-  <div id="mobileMenu" class="mobile-menu">
+  <div id="mobileMenu" class="mobile-menu" hidden>
     <a href="index.html">Home</a>
+    <a href="work.html">Projects</a>
     <a href="services.html">Services</a>
-    <a href="work.html">Work</a>
-    <a href="about.html">About</a>
+    <a href="about.html" aria-current="page">About</a>
     <a href="contact.html">Contact</a>
-    <a class="btn btn-primary" href="contact.html">Book an intro call →</a>
+    <a class="btn btn-primary" href="contact.html">Let's connect</a>
   </div>
 </header>
 
-<!-- HERO -->
-<section style="position:relative; overflow:hidden;">
-  <div class="grid-bg"></div>
-  <div class="container" style="position:relative; padding-top:5rem; padding-bottom:3rem;">
-    <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:3rem; align-items:center;" class="about-grid">
-      <div class="reveal">
-        <span class="eyebrow">About</span>
-        <h1 class="h-display text-gradient" style="margin:1.25rem 0 1.5rem;">Engineer.<br/>Strategist.<br/>Builder.</h1>
-        <p style="color:var(--text-dim); font-size:1.125rem; line-height:1.65; max-width:560px;">
-          I'm Dan — an Analytics / BI Engineer and Data Scientist with a
-          background rooted in finance and fintech. I build data systems for
-          startups, fintech, and SMEs: architecture, pipelines, production
-          ML, and the BI foundation operators actually use.
-        </p>
-        <p style="color:var(--text-dim); font-size:1.05rem; line-height:1.7; max-width:560px; margin-top:1.25rem;">
-          My work sits at a specific intersection: deep enough in engineering
-          to ship production infrastructure; close enough to the business —
-          thanks to a BBA in Financial Administration &amp; Information Systems
-          — to know which infrastructure is worth shipping.
-        </p>
-        <p style="color:var(--text-dim); font-size:1.05rem; line-height:1.7; max-width:560px; margin-top:1.25rem;">
-          Today I'm leading data &amp; analytics at Arrendamex (leasing fintech,
-          Guadalajara) — designing the company's data architecture, ETL/ELT,
-          and BI foundation from the ground up. Previously at Grupo Toka
-          (NDA fintech · financial services), where I shipped a production
-          ML pipeline forecasting critical financial flows at &lt;15% MAPE,
-          built an automated fraud-detection layer for the risk team, and
-          later led the conciliation team that recovered 50M+ MXN in
-          delinquent portfolio.
-        </p>
-      </div>
-      <div class="reveal">
-        <div class="surface" style="padding:1.75rem; position:relative; overflow:hidden;">
-          <div style="position:absolute; inset:0; background:radial-gradient(400px 200px at 100% 0%, rgba(52,211,153,0.12), transparent 60%); pointer-events:none;"></div>
-          <div style="position:relative;">
-            <div style="width:96px; height:96px; border-radius:20px; background:linear-gradient(135deg, #065f46 0%, #34d399 100%); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:2rem; color:#052e24; margin-bottom:1.25rem;">DC</div>
-            <div style="font-weight:600; font-size:1.2rem;">Dan Castillo</div>
-            <div style="color:var(--text-dim); font-size:0.92rem; margin-top:0.25rem;">Analytics Engineer & Data Scientist</div>
-            <div class="divider" style="margin:1.5rem 0;"></div>
-            <div style="display:grid; gap:0.65rem; font-family:var(--font-mono); font-size:0.78rem;">
-              <div style="display:flex; justify-content:space-between; color:var(--text-dim);"><span>Based</span><span style="color:var(--text);">Guadalajara, MX · Remote</span></div>
-              <div style="display:flex; justify-content:space-between; color:var(--text-dim);"><span>Focus</span><span style="color:var(--text);">Fintech · Financial services · SME</span></div>
-              <div style="display:flex; justify-content:space-between; color:var(--text-dim);"><span>Core stack</span><span style="color:var(--text);">Python · SQL · Azure · Databricks</span></div>
-              <div style="display:flex; justify-content:space-between; color:var(--text-dim);"><span>Languages</span><span style="color:var(--text);">EN · ES</span></div>
-              <div style="display:flex; justify-content:space-between; color:var(--text-dim);"><span>Status</span><span style="color:var(--accent);">● Open to select engagements</span></div>
+<main id="main">
+  <section class="page-hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="container page-hero-inner">
+      <div class="grid-feature">
+        <div class="reveal">
+          <span class="eyebrow">About</span>
+          <h1 class="h-display text-gradient" style="margin:1.25rem 0 1.25rem;">Finance background. Engineering mindset. AI-driven curiosity.</h1>
+          <p class="lead">I build data systems, machine learning solutions, and intelligent automation that turn complex business problems into reliable, measurable outcomes.</p>
+          <p class="copy">I started in financial administration and information systems, spent time inside financial operations, and now work as a data scientist on enterprise data engineering while finishing a postgraduate certificate in artificial intelligence. I like the point where a technical choice changes how a team actually works.</p>
+        </div>
+        <aside class="surface card-pad reveal">
+          <div style="width:72px; height:72px; border-radius:16px; background:linear-gradient(135deg, #065f46, #34d399); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:1.5rem; color:#052e24;" aria-hidden="true">DC</div>
+          <h2 class="h-card" style="margin-top:1rem;">Dan Castillo</h2>
+          <p class="copy">Data Scientist | AI &amp; Data Engineering</p>
+          <div class="divider" style="margin:1.25rem 0;"></div>
+          <dl class="stack" style="gap:0.65rem; font-size:0.92rem;">
+            <div style="display:flex; justify-content:space-between; gap:1rem;">
+              <dt style="color:var(--text-muted);">Based</dt>
+              <dd style="margin:0;">Toronto, Canada</dd>
             </div>
+            <div style="display:flex; justify-content:space-between; gap:1rem;">
+              <dt style="color:var(--text-muted);">Now</dt>
+              <dd style="margin:0; text-align:right;">Data Scientist, Arrendamex</dd>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:1rem;">
+              <dt style="color:var(--text-muted);">Study</dt>
+              <dd style="margin:0; text-align:right;">Humber Polytechnic, AI &amp; ML</dd>
+            </div>
+          </dl>
+          <div class="cluster" style="margin-top:1.25rem;">
+            <a class="btn btn-secondary" href="https://github.com/dancmartin11" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="btn btn-secondary" href="https://www.linkedin.com/in/dancm1199/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="story">
+    <div class="container measure reveal">
+      <span class="eyebrow">Path</span>
+      <h2 class="h-section" style="margin-top:1rem;">How the work fits together.</h2>
+      <p class="copy">The finance degree was not a detour. It is why reporting, reconciliation, and forecasting still feel like business problems first. Information systems coursework is where I got comfortable treating those problems as something you can design.</p>
+      <p class="copy">At Sanmina I coordinated cross-functional delivery: timelines, performance, and the conversations that keep a program moving. That was operations, not data science, and it still shows up when I have to explain a technical choice to people who own the process.</p>
+      <p class="copy">Grupo Toka is where the technical work became daily. I built and evaluated financial forecasts, processed data in SQL and Python, and supported fraud-related monitoring with rules-based alerts. Later I led the conciliation team: automated reconciliation, KPIs, and a more repeatable recovery workflow.</p>
+      <p class="copy">At Arrendamex I am a data scientist working on enterprise data architecture, pipelines, Azure-based infrastructure, API integrations, data quality, reporting foundations, and document automation. Some of that is in active use. I do not treat every layer as a finished production platform.</p>
+      <p class="copy">In Toronto I am completing an Ontario Graduate Certificate in Artificial Intelligence with Machine Learning at Humber Polytechnic, expected in December 2026. The program is where deep learning, NLP, transformers, and applied model evaluation are becoming hands-on skills. Alongside it I am studying how those models get served, monitored, and connected to real workflows. That part is study, not a claim that I already run production ML platforms.</p>
+      <p class="copy">I am curious about new tools, comfortable between business and engineering teams, and interested in startups as well as employment. Longer term I want to apply this to products of my own, including a document-operations platform that is still in planning.</p>
+    </div>
+  </section>
+
+  <section class="section band" id="timeline">
+    <div class="container">
+      <div class="grid-aside">
+        <div class="reveal">
+          <span class="eyebrow">Timeline</span>
+          <h2 class="h-section" style="margin-top:1rem;">Roles and study.</h2>
+        </div>
+        <ol class="timeline reveal" style="list-style:none; margin:0;">
+          <li class="timeline-item">
+            <div class="eyebrow">Oct 2025 to present</div>
+            <h3 class="h-card" style="margin-top:0.4rem;">Data Scientist, Arrendamex</h3>
+            <p class="copy">Enterprise data architecture, ETL/ELT, Python automation, API integrations, Azure data infrastructure, SQL transformation, data quality, reporting foundations, and operational document automation.</p>
+          </li>
+          <li class="timeline-item">
+            <div class="eyebrow">May 2026 to Dec 2026</div>
+            <h3 class="h-card" style="margin-top:0.4rem;">Ontario Graduate Certificate, Humber Polytechnic</h3>
+            <p class="copy">Artificial Intelligence with Machine Learning, alongside the current role. Expected completion December 2026. Machine learning, deep learning, PyTorch, NLP, transformers, computer vision, generative AI, and model evaluation.</p>
+          </li>
+          <li class="timeline-item">
+            <div class="eyebrow">Jan 2025 to Oct 2025</div>
+            <h3 class="h-card" style="margin-top:0.4rem;">BI Coordinator / Conciliation Team Lead, Grupo Toka</h3>
+            <p class="copy">Automated reconciliation, operational reporting, KPI and SLA monitoring, team leadership, and data-informed recovery processes.</p>
+          </li>
+          <li class="timeline-item">
+            <div class="eyebrow">Oct 2023 to Jan 2025</div>
+            <h3 class="h-card" style="margin-top:0.4rem;">Data Scientist, Grupo Toka</h3>
+            <p class="copy">Financial forecasting, predictive analytics, SQL and Python processing, analytics automation, and rules-based fraud-related alerts.</p>
+          </li>
+          <li class="timeline-item">
+            <div class="eyebrow">Feb 2023 to Oct 2023</div>
+            <h3 class="h-card" style="margin-top:0.4rem;">Associate Program Manager, Sanmina</h3>
+            <p class="copy">Cross-functional project coordination, delivery performance, operational improvement, and stakeholder communication.</p>
+          </li>
+          <li class="timeline-item" style="padding-bottom:0;">
+            <div class="eyebrow">Completed</div>
+            <h3 class="h-card" style="margin-top:0.4rem;">Bachelor's degree, University of Guadalajara</h3>
+            <p class="copy">Financial Administration and Systems.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="reveal measure" style="margin-bottom:2rem;">
+        <span class="eyebrow">Technical expertise</span>
+        <h2 class="h-section" style="margin-top:1rem;">What I use, and what I am still learning.</h2>
+        <p class="copy">Listing a tool here does not mean I have run it in production. The groups are there so that distinction stays obvious.</p>
+      </div>
+      <div class="stack">
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">In active use</h3>
+          <p class="copy">Professional work or published project code.</p>
+          <div class="cluster" style="margin-top:1rem;">
+            <span class="chip">Python</span>
+            <span class="chip">SQL</span>
+            <span class="chip">ETL/ELT</span>
+            <span class="chip">REST APIs</span>
+            <span class="chip">Data modeling</span>
+            <span class="chip">Data validation</span>
+            <span class="chip">Azure</span>
+            <span class="chip">pandas</span>
+            <span class="chip">scikit-learn</span>
+            <span class="chip">Power BI</span>
+            <span class="chip">Jupyter</span>
+          </div>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Used in projects and coursework</h3>
+          <p class="copy">Project and study work. Not presented as production platform experience.</p>
+          <div class="cluster" style="margin-top:1rem;">
+            <span class="chip">Streamlit</span>
+            <span class="chip">PyTorch</span>
+            <span class="chip">Transformers</span>
+            <span class="chip">PEFT / LoRA</span>
+            <span class="chip">NLP</span>
+            <span class="chip">LightGBM</span>
+            <span class="chip">AWS (exposure)</span>
+          </div>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Currently learning</h3>
+          <p class="copy">Active study. I will talk about these directly, and I will not describe them as established production specialties.</p>
+          <div class="cluster" style="margin-top:1rem;">
+            <span class="chip">AI engineering</span>
+            <span class="chip">LLM applications</span>
+            <span class="chip">RAG</span>
+            <span class="chip">AI agents and tool calling</span>
+            <span class="chip">MLOps</span>
+            <span class="chip">Cloud ML infrastructure</span>
+            <span class="chip">Model serving and monitoring</span>
+            <span class="chip">Further PyTorch and fine-tuning</span>
+            <span class="chip">Scalable data engineering</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="education">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:2rem;">
+        <span class="eyebrow">Academic background</span>
+        <h2 class="h-section" style="margin-top:1rem;">Formal study.</h2>
+      </div>
+      <div class="grid-2">
+        <article class="surface card-pad reveal">
+          <span class="chip chip-accent">In progress</span>
+          <h3 class="h-card" style="margin-top:1rem;">Humber Polytechnic, Toronto</h3>
+          <p class="copy">Ontario Graduate Certificate in Artificial Intelligence with Machine Learning. May–December 2026, expected completion.</p>
+          <p class="copy">Machine learning, deep learning, PyTorch, natural language processing, transformers, computer vision, generative AI, model evaluation, and applied AI systems.</p>
+        </article>
+        <article class="surface card-pad reveal">
+          <span class="chip">Completed</span>
+          <h3 class="h-card" style="margin-top:1rem;">University of Guadalajara, Mexico</h3>
+          <p class="copy">Bachelor's degree in Financial Administration and Systems.</p>
+          <p class="copy">The foundation for how I read a financial process before I model it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="principles">
+    <div class="container">
+      <div class="reveal measure" style="margin-bottom:2rem;">
+        <span class="eyebrow">Engineering principles</span>
+        <h2 class="h-section" style="margin-top:1rem;">How I decide what to build.</h2>
+      </div>
+      <div class="grid-3">
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Understand the business problem</h3>
+          <p class="copy">The metric, the handoff, and the cost of being wrong come before the tool choice.</p>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Build reliable data foundations</h3>
+          <p class="copy">Models and dashboards inherit whatever the pipeline quietly gets wrong. Validation is part of the design.</p>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Choose appropriate technologies</h3>
+          <p class="copy">I pick what the team can run. A smaller stack that is understood beats a larger one that only I can operate.</p>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Evaluate the result</h3>
+          <p class="copy">Accuracy, failure cases, and “this is not good enough” are all valid outcomes. I would rather report a weak model than imply it is ready.</p>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Design for maintainability</h3>
+          <p class="copy">Clear scope, readable transformations, and a path for the next person. Clever code that cannot be handed over is unfinished.</p>
+        </article>
+        <article class="surface card-pad reveal">
+          <h3 class="h-card">Document and communicate</h3>
+          <p class="copy">Business partners and engineers should both be able to see what changed, what was tested, and what is still open.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="interests">
+    <div class="container">
+      <div class="grid-2">
+        <div class="reveal">
+          <span class="eyebrow">Interests</span>
+          <h2 class="h-section" style="margin-top:1rem;">What I want to keep working on.</h2>
+          <p class="copy">Emerging model tooling, product ideas, and problems where finance and software meet. I like collaborating across those groups, and I am motivated by learning something well enough to use it on a real workflow. Entrepreneurship is part of that, including early product thinking, not a second brand on this site.</p>
+        </div>
+        <div class="reveal">
+          <span class="eyebrow">Opportunities</span>
+          <h2 class="h-section" style="margin-top:1rem;">Roles I am exploring.</h2>
+          <p class="copy">AI Engineer, Machine Learning Engineer, Data Scientist, Data Engineer, and Analytics Engineer positions in Toronto. Financial institutions, fintech, and other technology-driven businesses are the closest fit. Freelance collaborations in automation, data engineering, and applied prototypes are welcome too.</p>
+          <div class="cluster" style="margin-top:1.25rem;">
+            <a class="btn btn-accent" href="contact.html">Let's connect</a>
+            <a class="btn btn-secondary" href="work.html">See projects</a>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<!-- THREE IDENTITIES -->
-<section class="section">
+<footer class="site-footer">
   <div class="container">
-    <div class="reveal" style="margin-bottom:3rem; max-width:700px;">
-      <span class="eyebrow">Three roles, one operator</span>
-      <h2 class="h-section" style="margin-top:1rem;">The value isn't any one of these. It's the combination.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1.25rem;" class="triple-grid">
-      <div class="surface surface-hover reveal" style="padding:2rem;">
-        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
-          <div style="width:40px; height:40px; border-radius:10px; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; color:var(--accent); font-family:var(--font-mono); font-weight:700;">01</div>
-          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted); letter-spacing:0.1em;">THE ENGINEER</div>
-        </div>
-        <h3 class="h-card" style="margin-bottom:0.75rem;">I ship production systems.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          Versioned SQL, tested pipelines, CI/CD, documentation, monitoring.
-          Nothing I build dies on a laptop. Every engagement ends with
-          infrastructure your team can own and extend.
-        </p>
-      </div>
-      <div class="surface surface-hover reveal" style="padding:2rem;">
-        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
-          <div style="width:40px; height:40px; border-radius:10px; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; color:var(--accent); font-family:var(--font-mono); font-weight:700;">02</div>
-          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted); letter-spacing:0.1em;">THE STRATEGIST</div>
-        </div>
-        <h3 class="h-card" style="margin-bottom:0.75rem;">I think in business systems.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          What metric moves the company? Which decision does this unlock?
-          What's the cost of being wrong? I scope work so it ladders to
-          outcomes the founder actually cares about — not a BI wishlist.
-        </p>
-      </div>
-      <div class="surface surface-hover reveal" style="padding:2rem;">
-        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
-          <div style="width:40px; height:40px; border-radius:10px; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; color:var(--accent); font-family:var(--font-mono); font-weight:700;">03</div>
-          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted); letter-spacing:0.1em;">THE BUILDER</div>
-        </div>
-        <h3 class="h-card" style="margin-bottom:0.75rem;">I've led teams, not just projects.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          I've mentored entry-level analysts, led a conciliation team,
-          contributed to BI leadership strategy, and run cross-functional
-          program delivery. Tools are leverage; teams are the system. I
-          build both.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- OPERATING PRINCIPLES -->
-<section class="section" style="background:var(--bg-elev); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-  <div class="container">
-    <div class="reveal" style="margin-bottom:3rem; max-width:720px;">
-      <span class="eyebrow">Operating principles</span>
-      <h2 class="h-section" style="margin-top:1rem;">How I think about the work.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:1.25rem;" class="principles-grid">
-      <div class="surface reveal" style="padding:2rem;">
-        <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent); letter-spacing:0.12em;">PRINCIPLE 01</div>
-        <h3 class="h-card" style="margin:0.75rem 0 0.75rem;">Systems &gt; dashboards.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          A dashboard is a UI on top of a system. If the system underneath is
-          broken, polish doesn't help. I start with the plumbing.
-        </p>
-      </div>
-      <div class="surface reveal" style="padding:2rem;">
-        <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent); letter-spacing:0.12em;">PRINCIPLE 02</div>
-        <h3 class="h-card" style="margin:0.75rem 0 0.75rem;">Outcomes, not artifacts.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          I don't count models, pipelines, or dashboards. I count the decisions
-          that got faster and the hours that got given back. The rest is trivia.
-        </p>
-      </div>
-      <div class="surface reveal" style="padding:2rem;">
-        <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent); letter-spacing:0.12em;">PRINCIPLE 03</div>
-        <h3 class="h-card" style="margin:0.75rem 0 0.75rem;">Scope is kindness.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          Vague engagements fail. I'd rather spend an extra week scoping
-          precisely than run a project that ends in a fuzzy outcome and a
-          confused handover.
-        </p>
-      </div>
-      <div class="surface reveal" style="padding:2rem;">
-        <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent); letter-spacing:0.12em;">PRINCIPLE 04</div>
-        <h3 class="h-card" style="margin:0.75rem 0 0.75rem;">Leave the company stronger than it found me.</h3>
-        <p style="color:var(--text-dim); line-height:1.65; font-size:0.95rem;">
-          Every engagement ends with real documentation, named owners, and a
-          team that can extend the work. Consulting that creates dependency is
-          a failure mode, not a business model.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- STACK / CAPABILITIES -->
-<section class="section">
-  <div class="container">
-    <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:3rem; align-items:start;" class="stack-grid">
-      <div class="reveal">
-        <span class="eyebrow">Technical stack</span>
-        <h2 class="h-section" style="margin-top:1rem;">Opinionated, proven, boring.</h2>
-        <p style="color:var(--text-dim); line-height:1.65; margin-top:1rem;">
-          I use the tools that let me ship fastest and hand off cleanest. I'm
-          not religious about any of them — but I'm deeply fluent in the set
-          below.
-        </p>
-      </div>
-      <div style="display:grid; gap:1rem;">
-        <div class="surface reveal" style="padding:1.5rem;">
-          <div class="eyebrow">Core</div>
-          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
-            <span class="chip">Python</span><span class="chip">SQL</span>
-            <span class="chip">NoSQL · MongoDB</span><span class="chip">Data modeling</span>
-            <span class="chip">ETL / ELT</span><span class="chip">GitHub</span>
-          </div>
-        </div>
-        <div class="surface reveal" style="padding:1.5rem;">
-          <div class="eyebrow">Infrastructure</div>
-          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
-            <span class="chip">Azure</span><span class="chip">Azure Data</span>
-            <span class="chip">Databricks</span><span class="chip">Azure Web Apps</span>
-            <span class="chip">AWS (fundamentals)</span>
-          </div>
-        </div>
-        <div class="surface reveal" style="padding:1.5rem;">
-          <div class="eyebrow">BI &amp; analytics</div>
-          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
-            <span class="chip">Power BI</span><span class="chip">Data visualization</span>
-            <span class="chip">Financial analytics</span><span class="chip">KPI design</span>
-          </div>
-        </div>
-        <div class="surface reveal" style="padding:1.5rem;">
-          <div class="eyebrow">Intelligence</div>
-          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
-            <span class="chip">Machine learning</span><span class="chip">Forecasting</span>
-            <span class="chip">Fraud detection</span><span class="chip">Supervised &amp; unsupervised</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- WHO I WORK WITH -->
-<section class="section-sm" style="background:var(--bg-elev); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-  <div class="container">
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center;" class="ideal-grid">
-      <div class="reveal">
-        <span class="eyebrow">Ideal clients</span>
-        <h2 class="h-section" style="margin-top:1rem;">I'm probably the right fit if…</h2>
-        <ul style="margin:1.5rem 0 0; padding:0; list-style:none; display:grid; gap:0.65rem; line-height:1.6;">
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--accent);">✓</span> You're a Seed to Series B startup without a data team — or with one that's drowning.</li>
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--accent);">✓</span> You're a fintech or data-driven company where decisions compound on the quality of your data.</li>
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--accent);">✓</span> You're an SME going through digital transformation and done with consultants who slide-deck.</li>
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--accent);">✓</span> You value senior thinking over junior hours.</li>
-        </ul>
-      </div>
-      <div class="reveal">
-        <span class="eyebrow">Not a fit</span>
-        <h2 class="h-section" style="margin-top:1rem;">I'm probably not the right fit if…</h2>
-        <ul style="margin:1.5rem 0 0; padding:0; list-style:none; display:grid; gap:0.65rem; line-height:1.6; color:var(--text-dim);">
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--text-muted);">×</span> You need a dashboard designer. Hire a BI developer.</li>
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--text-muted);">×</span> You want a large team of juniors staffed monthly. I work solo and senior.</li>
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--text-muted);">×</span> You don't know what problem you're solving yet. I'll help you scope one before we sign anything.</li>
-          <li style="display:flex; gap:0.75rem;"><span style="color:var(--text-muted);">×</span> You're looking for rubber-stamped audits or PowerPoint strategy. That's not this.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="section">
-  <div class="container">
-    <div class="surface reveal" style="padding:clamp(2rem, 5vw, 3.5rem); text-align:center;">
-      <h2 class="h-section" style="max-width:640px; margin:0 auto 1rem;">Let's build something that keeps paying off.</h2>
-      <p style="color:var(--text-dim); max-width:520px; margin:0 auto 2rem; line-height:1.6;">
-        Book a 30-minute intro call. Bring your hardest data question —
-        I'll tell you the most honest answer I have.
-      </p>
-      <a href="contact.html" class="btn btn-accent" style="padding:1rem 1.5rem; font-size:1rem;">Book an intro call →</a>
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer style="border-top:1px solid var(--border); padding:3rem 0 2rem; background:var(--bg-elev);">
-  <div class="container">
-    <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:2rem;" class="footer-grid">
+    <div class="footer-grid">
       <div>
-        <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.75rem;">
-          <span class="logo-mark">DC</span>
-          <span style="font-weight:600;">Dan Castillo</span>
+        <div class="brand" style="margin-bottom:0.75rem;">
+          <span class="logo-mark" aria-hidden="true">DC</span>
+          <span>Dan Castillo</span>
         </div>
-        <p style="color:var(--text-dim); font-size:0.9rem; max-width:320px; line-height:1.6;">
-          Analytics Engineer & Data Scientist.<br/>
-          Building end-to-end data systems for startups, fintech, and SMEs.
-        </p>
+        <p class="copy" style="max-width:320px;">Data Scientist focused on AI, data engineering, and intelligent automation. Based in Toronto.</p>
       </div>
-      <div>
-        <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); letter-spacing:0.1em; margin-bottom:0.75rem;">NAVIGATION</div>
-        <a href="services.html" style="display:block; color:var(--text-dim); padding:0.25rem 0;">Services</a>
-        <a href="work.html" style="display:block; color:var(--text-dim); padding:0.25rem 0;">Work</a>
-        <a href="about.html" style="display:block; color:var(--text-dim); padding:0.25rem 0;">About</a>
-        <a href="contact.html" style="display:block; color:var(--text-dim); padding:0.25rem 0;">Contact</a>
+      <nav class="footer-links" aria-label="Footer">
+        <div class="footer-label">NAVIGATION</div>
+        <a href="index.html">Home</a>
+        <a href="work.html">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="footer-links">
+        <div class="footer-label">ELSEWHERE</div>
+        <a href="https://github.com/dancmartin11" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/dancm1199/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
-      <div>
-        <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); letter-spacing:0.1em; margin-bottom:0.75rem;">ELSEWHERE</div>
-        <a href="https://www.linkedin.com/in/daniel-alejandro-castillo-mart%C3%ADn-713504219/" target="_blank" rel="noopener noreferrer" style="display:block; color:var(--text-dim); padding:0.25rem 0;">LinkedIn</a>
-        <a href="https://github.com/dancmartin11" target="_blank" rel="noopener noreferrer" style="display:block; color:var(--text-dim); padding:0.25rem 0;">GitHub</a>
-      </div>
-      <div>
-        <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); letter-spacing:0.1em; margin-bottom:0.75rem;">CONTACT</div>
-        <a href="mailto:danc.martin11@gmail.com" style="display:block; color:var(--text-dim); padding:0.25rem 0;">danc.martin11@gmail.com</a>
-        <a href="contact.html" style="display:block; color:var(--accent); padding:0.25rem 0;">Book a call →</a>
+      <div class="footer-links">
+        <div class="footer-label">CONTACT</div>
+        <a href="mailto:danc.martin11@gmail.com">danc.martin11@gmail.com</a>
+        <a href="contact.html" style="color:var(--accent);">Let's connect</a>
       </div>
     </div>
     <div class="divider" style="margin:2.5rem 0 1.5rem;"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; font-size:0.82rem; color:var(--text-muted);">
-      <div>© <span id="year"></span> Dan Castillo · Built with intent.</div>
-      <div style="font-family:var(--font-mono);">v1.0 · Designed for conversion.</div>
+    <div class="legal-row">
+      <div>© <span id="year"></span> Dan Castillo</div>
+      <div>Toronto, Canada</div>
     </div>
   </div>
 </footer>
 
 <script src="assets/main.js"></script>
-<style>
-  @media (max-width: 960px) {
-    .about-grid { grid-template-columns: 1fr !important; }
-    .triple-grid { grid-template-columns: 1fr !important; }
-    .principles-grid { grid-template-columns: 1fr !important; }
-    .stack-grid { grid-template-columns: 1fr !important; }
-    .ideal-grid { grid-template-columns: 1fr !important; }
-    .footer-grid { grid-template-columns: 1fr 1fr !important; }
-  }
-</style>
 </body>
 </html>

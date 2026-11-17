@@ -1,0 +1,46 @@
+# Content verification register
+
+Public copy should follow this register. A claim is not verified just because an older version of the site stated it.
+
+Status values: Verified, Pending verification, Requires permission, Removed, Illustrative only.
+
+| Claim | Source page | Status | Evidence | Publication decision |
+|---|---|---|---|---|
+| Based in Toronto, Canada | All pages | Verified | Stated in the modernization brief | Publish |
+| Title: Data Scientist \| AI & Data Engineering | Home, About | Verified | Stated in the modernization brief | Publish |
+| Positioning: data systems, machine learning, and intelligent automation aimed at measurable outcomes | Home, About | Verified | Stated in the modernization brief | Publish |
+| Data Scientist, Arrendamex, October 2025–present | About, Projects | Verified | Stated in the modernization brief | Publish |
+| Arrendamex scope: data architecture, ETL/ELT, Python automation, APIs, Azure, SQL, data quality, reporting foundations, document automation, cross-functional work | Projects, About | Verified | Stated in the modernization brief | Publish, without calling every component fully deployed |
+| A recurring Arrendamex workflow significantly reduced manual processing | Home, Projects | Verified as qualitative | Brief allows this wording | Publish without a number |
+| Exact Arrendamex time saving (about 25 hours per week reduced to about one hour per month) | — | Requires permission | Provided in the brief as unconfirmed for disclosure | Do not publish the figures |
+| Grupo Toka, Data Scientist, October 2023–January 2025 | About, Projects | Verified | Stated in the modernization brief | Publish |
+| Grupo Toka, BI Coordinator / Conciliation Team Lead, January 2025–October 2025 | About, Projects | Verified | Stated in the modernization brief | Publish |
+| Grupo Toka forecasting, SQL/Python analytics, and separate rules-based fraud alerts | Projects, About | Verified as scope | Stated in the modernization brief | Publish without accuracy or “real-time production ML” wording |
+| Financial forecasting MAPE below 15% | — | Pending verification | Previously on the site and cited in the brief as needing verification | Removed from the public site |
+| Recovery operations associated with more than MXN 50 million | — | Pending verification | Brief says not to imply one model or automation produced that recovery | Removed from the public site |
+| Associate Program Manager, Sanmina, February–October 2023 | About | Verified | Stated in the modernization brief | Publish, kept short |
+| Humber Polytechnic, Ontario Graduate Certificate in AI with Machine Learning, May–December 2026, expected completion | About | Verified | Stated in the modernization brief | Publish |
+| University of Guadalajara, Bachelor's in Financial Administration and Systems | About | Verified | Stated in the modernization brief | Publish |
+| GPA 96.88 and EGEL-ADMON distinction | — | Removed | Appeared on the previous site; not included in the approved brief | Do not republish unless re-approved |
+| Skills: Python, SQL, Azure, ETL/ELT, REST APIs, data modeling, Power BI, Streamlit, scikit-learn, PyTorch, NLP, Transformers | About | Verified as a skill list | Named in the brief; PyTorch, Transformers, scikit-learn, and LightGBM also appear in public repositories | Publish with the on-page distinction between active use, project/coursework, and current study |
+| AWS | About | Verified as exposure only | Brief says “AWS exposure”; SynchroniCITY infrastructure detail is not cleared | Publish only as exposure, not as a production platform |
+| Ongoing study: LLM applications, RAG, agents, MLOps, cloud ML, serving, further fine-tuning, scalable data engineering | About | Verified as learning | Stated in the brief | Publish as in progress, not as production expertise |
+| U.S. Financial Complaints Classification, 2023, CFPB complaints, supervised classification, notebooks, logistic regression / random forest / LightGBM, accuracy about 58% | Projects | Verified | Public repository README and `requirements.txt` | Publish as an academic project, with the repo link. Do not call it a deployed API |
+| LoRA lab: SmolLM2-135M, emotion classification, full fine-tuning vs LoRA ranks, three seeds, about 79% vs about 77% mean accuracy, large parameter and memory reduction | Projects | Verified | Public course repository README | Publish as an academic experiment. Do not publish the student ID that appears in that README |
+| AI Document Operations Platform capabilities | Projects | Verified as a plan | Stated in the brief | Publish only as in development / planning. No demo or repository link |
+| Financial credit risk modeling objectives | Projects | Verified as a plan | Stated in the brief | Publish only as planned. No results |
+| SynchroniCITY asset-needs capstone, generic description | Projects | Requires permission | Brief allows a generic note and forbids architecture, datasets, screenshots, and repository links | Publish the short generic note only |
+| SynchroniCITY implementation detail (schemas, PostgreSQL, AWS design, datasets) | — | Requires permission | Sponsor NDA called out in the brief | Do not publish |
+| Inveravocados case study, including SKU count, stockout, margin, accuracy, seven-week delivery, and adoption claims | — | Removed | Brief says the figures are unverified | Removed from the public site |
+| Previous hero “PROD” pipeline, “+312% decision velocity”, and similar dashboard figures | — | Illustrative only | Decorative content on the previous homepage that could be read as a client result | Removed |
+| Logo strip naming Arrendamex, Inveravocados, and unnamed NDA practices as client logos | — | Removed | Not an approved proof set for this version | Removed |
+| “Available for new engagements — Q2 2026” | — | Removed | Brief says to remove it | Removed |
+| Guadalajara-based positioning | — | Removed | Current positioning is Toronto | Removed. The University of Guadalajara remains as education |
+| Databricks, dbt, Snowflake, Fivetran, and MLflow as a personal production stack | — | Removed | Not in the approved skill list for this version; previously implied on the site | Removed |
+| Fixed 4–10 week enterprise service packages and package prices | — | Removed | Brief says not to promise undefined delivery windows or list large package prices | Removed |
+| Regulatory compliance certification, GDPR guarantee, and encryption certification | — | Removed | Not verified | Removed |
+| Reply within 24 hours | — | Removed | Brief says not to promise a response time | Removed |
+| Contact form reports “Message sent” without delivery | — | Removed | Previous `assets/main.js` blocked submit and showed success locally | Replaced with a mailto draft that does not claim delivery |
+| Hosted resume file | Contact, About | Pending verification | No resume file is in the repository | Do not link a file. Email is offered instead |
+| English and Spanish | — | Removed | Stated on the previous site, not restated in the approved brief | Omitted until confirmed |
+| Canonical production domain, Open Graph image | — | Pending verification | Domain not provided | Do not invent a domain |
