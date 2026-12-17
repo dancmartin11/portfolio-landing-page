@@ -1,0 +1,26 @@
+---
+interface Props { status: string }
+const { status } = Astro.props;
+const tone = status.startsWith('Completed') || status.startsWith('Production') ? 'done' : status === 'In development' ? 'building' : 'other';
+---
+<span class="status" data-tone={tone}>{status}</span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font: 500 0.8125rem / 1.2 var(--font-mono);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .status::before {
+    content: '';
+    width: 0.55em; height: 0.55em;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+  }
+  .status[data-tone='done']::before { background: var(--signal); border-color: var(--signal); }
+  .status[data-tone='building']::before { background: transparent; border-color: var(--limit); }
+  .status[data-tone='building'] { color: var(--limit); }
+</style>

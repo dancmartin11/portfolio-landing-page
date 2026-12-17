@@ -1,0 +1,167 @@
+---
+/**
+ * "Move the constraint" figure for the credit record.
+ * The SVG is drawn at build time; a small script only changes which cap is
+ * selected. Without JavaScript the reference cap stays selected and the full
+ * table below the chart carries every value.
+ */
+import { capSweep, referenceCap, creditSource } from '../data/credit';
+
+const W = 640, H = 300;
+const m = { l: 56, r: 24, t: 24, b: 48 };
+const xMin = 2, xMax = 7, yMax = 18;
+const X = (v: number) => m.l + ((v - xMin) / (xMax - xMin)) * (W - m.l - m.r);
+const Y = (v: number) => H - m.b - (v / yMax) * (H - m.t - m.b);
+const path = capSweep.map((d, i) => `${i ? 'L' : 'M'}${X(d.cap).toFixed(1)} ${Y(d.contributionM).toFixed(1)}`).join(' ');
+const yTicks = [0, 6, 12, 18];
+const usd = (v: number) => `USD ${v.toFixed(2)}M`;
+const usdFunded = (v: number) => (v >= 1000 ? `USD ${(v / 1000).toFixed(2)}B` : `USD ${v.toFixed(0)}M`);
+const ref = capSweep.find((d) => d.cap === referenceCap)!;
+---
+
+<figure class="cap-figure" data-cap-figure>
+  <div class="panel">
+    <div class="panel-head">
+      <p class="panel-title" id="cap-title">Expected contribution as the delinquency cap moves</p>
+      <fieldset class="caps">
+        <legend class="visually-hidden">Projected delinquency cap</legend>
+        {capSweep.map((d) => (
+          <label class="cap-option">
+            <input type="radio" name="cap" value={d.cap} checked={d.cap === referenceCap} />
+            <span>{d.cap.toFixed(1)}%</span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="cap-title cap-desc">
+      <desc id="cap-desc">Line chart of expected contribution at five caps from 2.5% to 6.5%. Contribution rises from USD 0.67M to USD 16.68M; the reference cap of 4.5% gives USD 10.99M.</desc>
+      <g class="grid">
+        {yTicks.map((t) => (
+          <g>
+            <line x1={m.l} x2={W - m.r} y1={Y(t)} y2={Y(t)} />
+            <text x={m.l - 10} y={Y(t) + 4} text-anchor="end">{t}</text>
+          </g>
+        ))}
+        <text x={m.l - 10} y={m.t - 8} text-anchor="end" class="axis-title">USD M</text>
+      </g>
+      <g class="xaxis">
+        {capSweep.map((d) => (
+          <text x={X(d.cap)} y={H - m.b + 22} text-anchor="middle">{d.cap.toFixed(1)}%</text>
+        ))}
+        <text x={(m.l + W - m.r) / 2} y={H - 6} text-anchor="middle" class="axis-title">Projected delinquency cap</text>
+      </g>
+      <line class="ref-line" x1={X(referenceCap)} x2={X(referenceCap)} y1={m.t} y2={H - m.b} />
+      <text class="ref-label" x={X(referenceCap) + 8} y={m.t + 12}>Reference cap</text>
+      <path class="series" d={path} />
+      {capSweep.map((d) => (
+        <circle
+          class="point"
+          data-point={d.cap}
+          data-selected={d.cap === referenceCap ? 'true' : 'false'}
+          cx={X(d.cap)}
+          cy={Y(d.contributionM)}
+          r="6"
+        />
+      ))}
+    </svg>
+
+    <dl class="readout" aria-live="polite">
+      <div><dt>Cap</dt><dd data-out="cap">{ref.cap.toFixed(1)}%</dd></div>
+      <div><dt>Funded principal</dt><dd data-out="funded">{usdFunded(ref.fundedM)}</dd></div>
+      <div><dt>Expected contribution</dt><dd data-out="contribution">{usd(ref.contributionM)}</dd></div>
+      <div><dt>Observed delinquency</dt><dd data-out="observed">{ref.observedPct.toFixed(2)}%</dd></div>
+    </dl>
+  </div>
+
+  <figcaption>
+    <p>Each step replays the same 12 months of 2022 loans with the same scores, budget and economics; only the cap changes. Above 4.5% the gain per step shrinks while observed delinquency stays under 0.4%.</p>
+    <p class="source">Source: <a href={`${creditSource.repo}/blob/main/docs/methodology.md`}>docs/methodology.md</a>, commit {creditSource.commit}.</p>
+  </figcaption>
+
+  <details class="data-table">
+    <summary>Show the numbers</summary>
+    <table>
+      <caption class="visually-hidden">Cap sweep results</caption>
+      <thead>
+        <tr><th scope="col">Projected cap</th><th scope="col">Funded principal</th><th scope="col">Expected contribution</th><th scope="col">Observed delinquency</th></tr>
+      </thead>
+      <tbody>
+        {capSweep.map((d) => (
+          <tr><th scope="row">{d.cap.toFixed(1)}%</th><td>{usdFunded(d.fundedM)}</td><td>{usd(d.contributionM)}</td><td>{d.observedPct.toFixed(2)}%</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<script>
+  import { capSweep } from '../data/credit';
+
+  const usd = (v: number) => `USD ${v.toFixed(2)}M`;
+  const usdFunded = (v: number) => (v >= 1000 ? `USD ${(v / 1000).toFixed(2)}B` : `USD ${v.toFixed(0)}M`);
+
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-cap-figure]')) {
+    const out = (key: string) => fig.querySelector<HTMLElement>(`[data-out="${key}"]`)!;
+    fig.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.name !== 'cap') return;
+      const row = capSweep.find((d) => d.cap === Number(input.value));
+      if (!row) return;
+      for (const p of fig.querySelectorAll<SVGCircleElement>('[data-point]')) {
+        p.dataset.selected = String(Number(p.dataset.point) === row.cap);
+      }
+      out('cap').textContent = `${row.cap.toFixed(1)}%`;
+      out('funded').textContent = usdFunded(row.fundedM);
+      out('contribution').textContent = usd(row.contributionM);
+      out('observed').textContent = `${row.observedPct.toFixed(2)}%`;
+    });
+  }
+</script>
+
+<style>
+  .cap-figure { margin: 0; display: grid; gap: var(--space-4); }
+  .panel {
+    background: var(--panel);
+    color: var(--panel-ink);
+    border-radius: var(--radius);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    display: grid;
+    gap: var(--space-4);
+  }
+  .panel :focus-visible { outline-color: var(--focus-on-panel); }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); align-items: center; }
+  .panel-title { font-weight: 600; }
+  .caps { display: flex; flex-wrap: wrap; gap: var(--space-1); border: 0; margin: 0; padding: 0; }
+  .cap-option { position: relative; }
+  .cap-option input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .cap-option span {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 3.5rem; min-height: 44px; padding-inline: var(--space-3);
+    border: 1px solid var(--panel-rule); border-radius: var(--radius);
+    font: 500 var(--step--1) / 1 var(--font-mono); color: var(--panel-muted);
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .cap-option input:checked + span { background: var(--limit-on-panel); border-color: var(--limit-on-panel); color: var(--panel); }
+  .cap-option input:focus-visible + span { outline: 3px solid var(--focus-on-panel); outline-offset: 2px; }
+  .cap-option input:hover + span { color: var(--panel-ink); }
+  svg { width: 100%; font-family: var(--font-mono); font-size: 12px; }
+  .grid line { stroke: var(--panel-rule); }
+  .grid text, .xaxis text { fill: var(--panel-muted); }
+  .axis-title { font-family: var(--font-sans); }
+  .series { fill: none; stroke: var(--signal-on-panel); stroke-width: 2; }
+  .point { fill: var(--panel); stroke: var(--signal-on-panel); stroke-width: 2; transition: r var(--dur) var(--ease); }
+  .point[data-selected='true'] { fill: var(--limit-on-panel); stroke: var(--limit-on-panel); r: 8; }
+  .ref-line { stroke: var(--panel-muted); stroke-dasharray: 4 4; }
+  .ref-label { fill: var(--panel-muted); font-family: var(--font-sans); }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-4); margin: 0; border-top: 1px solid var(--panel-rule); padding-top: var(--space-4); }
+  .readout dt { font-size: var(--step--1); color: var(--panel-muted); }
+  .readout dd { margin: 0; font: 500 var(--step-1) / 1.3 var(--font-mono); }
+  figcaption { font-size: var(--step--1); color: var(--ink-2); display: grid; gap: var(--space-2); max-width: var(--measure); }
+  figcaption p + p { margin-top: 0; }
+  .source { color: var(--ink-muted); }
+  .data-table summary { cursor: pointer; color: var(--signal); font-size: var(--step--1); font-weight: 500; min-height: 44px; display: flex; align-items: center; }
+  .data-table table { font-size: var(--step--1); margin-top: var(--space-2); }
+  .data-table th, .data-table td { text-align: right; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); }
+  .data-table th:first-child { text-align: left; }
+</style>
