@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import StatusLabel from '../../components/StatusLabel.astro';
 import CapFigure from '../../components/CapFigure.astro';
 import { policies, creditSource } from '../../data/credit';
+import { DOMAIN_LABEL } from '../../data/domains';
 
 const entry = (await getEntry('work', 'credit-allocation'))!;
 const d = entry.data;
@@ -24,7 +25,7 @@ const toc = [
   <article>
     <header class="record-head">
       <div class="container">
-        <p class="eyebrow"><a href="/#work">Decision records</a> / {d.domain}</p>
+        <p class="eyebrow"><a href="/#work">Decision records</a> / {DOMAIN_LABEL[d.domain]}</p>
         <h1>{d.title}</h1>
         <p class="lead measure">{d.question}</p>
       </div>
@@ -151,7 +152,7 @@ const toc = [
   .summary .wide { grid-column: 1 / -1; }
   .summary dt { font: 500 0.8125rem / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
   .summary dd { margin: var(--space-1) 0 0; }
-  .summary .result { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.3; }
+  .summary .result { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.3; }
   .summary .limit { border-left: 3px solid var(--limit); padding-left: var(--space-3); }
   .summary .limit dt { color: var(--limit); }
 

@@ -56,3 +56,13 @@ Status values: Verified, Pending verification, Requires permission, Removed, Ill
 | AssetIQ: DeepSORT won all four moving-camera held-out MOT17 scenes; vehicle evaluation not done | Home | Verified | assetiq-vehicle-inspection README.md and docs/evaluation.md, release 0.2.0 | Publish as in development, labelled MOT17 pedestrians |
 | Arrendamex described as a leasing and asset-finance company | Home | Verified | Master memory file | Publish |
 | Thesis line "I build data systems and models for decisions that have a budget, a limit and a cost of being wrong." | Home | Pending verification | Draft from the Gate 1 proposal | Use in prototype; Daniel to confirm wording |
+
+## Added for Gate 2 round 2 (Dec 18, 2026)
+
+| Claim | Source page | Status | Evidence | Publication decision |
+|---|---|---|---|---|
+| All 13 projects on the work map, with statuses as listed in `src/content/work/` | Home | Verified | Each record's `claims` field | Publish |
+| AssetIQ: 309 identities (IoU) vs 59 (DeepSORT) for 110 people on MOT17-13 | Home | Verified | assetiq-vehicle-inspection README.md Status section | Publish, labelled MOT17, not vehicles |
+| "3+ years in data roles since 2023" | Home | Verified | Grupo Toka Data Scientist from Oct 2023, continuous data roles since | Publish |
+| Planned projects shown on the map (DataFoundry, Document operations, Enterprise AI blueprint) | Home | Verified as plans | Master memory sections 9.1 to 9.3 | Publish only as Planned, ranked last |
+| Job-search wording removed ("roles in Toronto", resume note) | Home | Decision by Daniel, Dec 18 | Thread message | Do not reintroduce |

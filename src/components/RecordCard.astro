@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StatusLabel from './StatusLabel.astro';
+
+interface Props { entry: CollectionEntry<'work'> }
+const { entry } = Astro.props;
+const d = entry.data;
+const href = d.hasPage ? `/work/${entry.id}/` : d.repo!;
+const linkText = d.hasPage ? 'Read the record' : 'Open the repository';
+---
+
+<article class="card" data-domain={d.domain}>
+  <div class="top">
+    <StatusLabel status={d.status} />
+  </div>
+  {d.metric && (
+    <p class="metric">
+      <span class="value">{d.metric.value}</span>
+      <span class="label">{d.metric.label}</span>
+    </p>
+  )}
+  <h3><a href={href} {...(!d.hasPage ? { rel: 'noopener noreferrer' } : {})}>{d.title}</a></h3>
+  <p class="q">{d.question}</p>
+  <p class="more" aria-hidden="true">{linkText} <span class="arrow">→</span></p>
+</article>
+
+<style>
+  .card {
+    --c: var(--signal);
+    position: relative;
+    display: grid; gap: var(--space-3); align-content: start;
+    padding: var(--space-5);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: var(--radius) 0 0 var(--radius); background: var(--c); }
+  .card[data-domain='finance'] { --c: #2b8fc4; }
+  .card[data-domain='energy'] { --c: #24945f; }
+  .card[data-domain='vision'] { --c: #7c5cd6; }
+  .card[data-domain='language'] { --c: #c2427f; }
+  .card[data-domain='data'] { --c: #c8641c; }
+  .card:hover { border-color: var(--rule-strong); box-shadow: 0 12px 32px -18px rgb(11 18 32 / 0.35); transform: translateY(-2px); }
+  .card:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .metric { display: grid; gap: var(--space-1); }
+  .value { font: 600 var(--step-metric) / 1 var(--font-display); letter-spacing: -0.035em; color: var(--ink); }
+  .label { font-size: var(--step--1); color: var(--ink-2); max-width: 34ch; }
+  h3 { font-size: var(--step-1); margin-top: var(--space-2); }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3 a:focus-visible { outline: none; }
+  .q { color: var(--ink-muted); font-size: var(--step--1); margin-top: 0; }
+  .more { font: 500 var(--step--1) / 1 var(--font-sans); color: var(--signal); margin-top: var(--space-2); }
+  .arrow { display: inline-block; transition: transform var(--dur) var(--ease); }
+  .card:hover .arrow { transform: translateX(4px); }
+  @media (prefers-reduced-motion: reduce) { .card:hover { transform: none; } }
+</style>

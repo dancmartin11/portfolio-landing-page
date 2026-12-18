@@ -1,10 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import RecordRow from '../components/RecordRow.astro';
+import WorkMap from '../components/WorkMap.astro';
+import RecordCard from '../components/RecordCard.astro';
 import { site } from '../data/site';
 
-const records = (await getCollection('work', (e) => e.data.featured)).sort((a, b) => a.data.order - b.data.order);
+const all = await getCollection('work');
+const flagships = all.filter((e) => e.data.group === 'flagship').sort((a, b) => a.data.order - b.data.order);
+const counts = {
+  total: all.length,
+  done: all.filter((e) => e.data.group !== 'planned' && e.data.status !== 'In development').length,
+};
 
 const experience = [
   { org: 'Arrendamex', role: 'Data Scientist', dates: 'Oct 2025 to present', note: 'Enterprise data architecture, ETL and ELT pipelines, API integrations, Azure, data quality and workflow automation at a leasing and asset-finance company. One automated workflow significantly reduced recurring manual processing.' },
@@ -13,66 +19,82 @@ const experience = [
   { org: 'Sanmina', role: 'Associate Program Manager', dates: 'Feb 2023 to Oct 2023', note: 'Cross-functional program coordination, scheduling and delivery.' },
 ];
 
+const sortRepo = flagships.find((r) => r.id === 'sort-or-escalate')?.data.repo;
+const assetRepo = flagships.find((r) => r.id === 'assetiq')?.data.repo;
 const principles = [
-  { rule: 'Name the limit before the model.', proof: 'The credit replay fixes the budget and the delinquency cap first, then asks which loans fit.', href: '/work/credit-allocation/' },
-  { rule: 'Keep the test set closed until the choice is frozen.', proof: 'Sort or Escalate froze its candidate before a single test campaign across three seeds.', href: records.find((r) => r.id === 'sort-or-escalate')?.data.repo },
-  { rule: 'Report the result that changed my mind.', proof: 'In AssetIQ, the best tracker on the development scene came last on held-out scenes. The plan changed.', href: records.find((r) => r.id === 'assetiq')?.data.repo },
-  { rule: 'A prediction is not a decision.', proof: 'Default probability feeds the optimizer; the funding choice also needs costs, a budget and a cap.', href: '/work/credit-allocation/' },
+  { n: '01', rule: 'Name the limit before the model.', proof: 'The credit replay fixes the budget and the delinquency cap first, then asks which loans fit.', href: '/work/credit-allocation/' },
+  { n: '02', rule: 'Keep the test set closed until the choice is frozen.', proof: 'Sort or Escalate froze its candidate before a single test campaign across three seeds.', href: sortRepo },
+  { n: '03', rule: 'Report the result that changed my mind.', proof: 'In AssetIQ, the best tracker on the development scene came last on held-out scenes. The plan changed.', href: assetRepo },
+  { n: '04', rule: 'A prediction is not a decision.', proof: 'Default probability feeds the optimizer; the funding choice also needs costs, a budget and a cap.', href: '/work/credit-allocation/' },
 ];
 
 const services = [
   { name: 'Process and document automation', text: 'Recurring reports, reconciliations and document generation turned into checked, repeatable workflows.' },
-  { name: 'Data integration and analytics engineering', text: 'APIs, ERP extracts and spreadsheets into a tested model that a BI tool or a team can rely on.' },
-  { name: 'Applied ML feasibility studies', text: 'A scoped question, a baseline, an honest evaluation and a recommendation, before anyone commits to a platform.' },
+  { name: 'Data integration and analytics engineering', text: 'APIs, ERP extracts and spreadsheets into a tested model a BI tool or a team can rely on.' },
+  { name: 'Applied ML feasibility studies', text: 'A scoped question, a baseline, an honest evaluation and a recommendation before anyone commits to a platform.' },
 ];
 ---
 
-<Base title={site.name} description="Toronto data scientist building data systems and models for decisions with a budget, a limit and a cost of being wrong. Credit, energy and computer vision projects with published results.">
-  <section class="hero">
-    <div class="container hero-grid">
-      <p class="eyebrow">{site.role} · {site.location}</p>
-      <h1>{site.thesis}</h1>
-      <p class="lead measure">Data Scientist at Arrendamex, a leasing and asset-finance company, with a background in financial administration, reconciliation and operations. Completing an Ontario Graduate Certificate in AI and Machine Learning at Humber Polytechnic.</p>
+<Base title={site.name} description="Dan Castillo builds data systems and machine learning models for decisions with a budget, a limit and a cost of being wrong. Credit, energy, computer vision and data engineering work with published results.">
+  <div class="night hero-band">
+    <section class="hero container" aria-labelledby="hero-title">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>{site.role} · AI, machine learning and data engineering · {site.location}</p>
+      <h1 id="hero-title">Data systems and models for decisions with a <span class="hl">budget</span>, a <span class="hl">limit</span> and a cost of being wrong.</h1>
+      <p class="lead">I started in finance and operations, where a wrong number costs real money. Now I build the pipelines, models and optimizers behind those numbers, and where the work is mine to share, I publish how I tested it.</p>
       <div class="cluster actions">
-        <a class="button button-primary" href="#work">See the decision records</a>
+        <a class="button button-primary" href="#map">Explore the work map</a>
         <a class="button button-quiet" href={`mailto:${site.email}`}>Email me</a>
-        <a class="text-link" href={site.linkedin} rel="noopener noreferrer">LinkedIn</a>
         <a class="text-link" href={site.github} rel="noopener noreferrer">GitHub</a>
+        <a class="text-link" href={site.linkedin} rel="noopener noreferrer">LinkedIn</a>
       </div>
-      <p class="resume-note">Resume available on request while the public version is being finalized.</p>
-    </div>
-  </section>
+      <dl class="stats">
+        <div><dt>Projects on the map</dt><dd>{counts.total}</dd></div>
+        <div><dt>Completed or professional</dt><dd>{counts.done}</dd></div>
+        <div><dt>Years in data roles since 2023</dt><dd>3+</dd></div>
+      </dl>
+    </section>
 
-  <section class="section" id="work" aria-labelledby="work-title">
+    <section id="map" class="container map-section" aria-labelledby="map-title-h">
+      <div class="section-head">
+        <p class="eyebrow">Work map</p>
+        <h2 id="map-title-h">Every project, placed by the skills it uses.</h2>
+        <p class="lead measure">Search it the way a retrieval system would. Pick an example or type your own; the closest projects light up, ranked by similarity.</p>
+      </div>
+      <WorkMap />
+    </section>
+  </div>
+
+  <section class="section" id="records" aria-labelledby="records-title">
     <div class="container">
       <div class="section-head measure">
         <p class="eyebrow">Decision records</p>
-        <h2 id="work-title">Four recent projects, each ending in a decision under an explicit limit.</h2>
-        <p class="lead">Every result below is copied from the project's repository. Status labels say how finished each one is.</p>
+        <h2 id="records-title">Four projects, each ending in a decision under an explicit limit.</h2>
+        <p class="lead">Every number is copied from the project's repository. Status labels say how finished each one is.</p>
       </div>
-      <ol class="records" role="list">
-        {records.map((entry, i) => <RecordRow entry={entry} index={i} />)}
-      </ol>
+      <div class="cards">
+        {flagships.map((entry) => <RecordCard entry={entry} />)}
+      </div>
     </div>
   </section>
 
   <section class="section" id="experience" aria-labelledby="exp-title">
     <div class="container two-col">
-      <div class="section-head">
+      <div class="section-head sticky-head">
         <p class="eyebrow">Experience</p>
         <h2 id="exp-title">Finance and operations first, then the systems behind them.</h2>
+        <p class="lead">The finance background is why the projects start with costs, limits and controls.</p>
       </div>
       <div>
         <ol class="timeline" role="list">
           {experience.map((e) => (
             <li>
               <p class="t-dates">{e.dates}</p>
-              <h3>{e.role}, <span class="org">{e.org}</span></h3>
+              <h3>{e.role} <span class="org">· {e.org}</span></h3>
               <p class="t-note">{e.note}</p>
             </li>
           ))}
         </ol>
-        <p class="edu"><strong>Education.</strong> Ontario Graduate Certificate, Artificial Intelligence with Machine Learning, Humber Polytechnic (2026, expected completion December). Bachelor's degree in Financial Administration and Systems, University of Guadalajara.</p>
+        <p class="edu"><strong>Education.</strong> Ontario Graduate Certificate, Artificial Intelligence with Machine Learning, Humber Polytechnic (2026). Bachelor's degree in Financial Administration and Systems, University of Guadalajara.</p>
       </div>
     </div>
   </section>
@@ -86,20 +108,25 @@ const services = [
       <ul class="principles" role="list">
         {principles.map((p) => (
           <li>
+            <span class="p-n">{p.n}</span>
             <h3>{p.rule}</h3>
-            <p>{p.proof} <a href={p.href}>See it</a></p>
+            <p>{p.proof} <a href={p.href}>See the evidence</a></p>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section" id="services" aria-labelledby="svc-title">
-    <div class="container">
-      <div class="section-head measure">
-        <p class="eyebrow">Services</p>
-        <h2 id="svc-title">Scoped help for one operational problem at a time.</h2>
-        <p class="lead">Small engagements with a defined question, written assumptions and a documented handover.</p>
+  <section class="night closing" id="contact" aria-labelledby="contact-title">
+    <div class="container closing-grid">
+      <div>
+        <p class="eyebrow">Work together</p>
+        <h2 id="contact-title">Have a project, a question or an idea? Send me an email.</h2>
+        <p class="lead">I take on scoped work with a defined question, written assumptions and a documented handover.</p>
+        <div class="cluster actions">
+          <a class="button button-primary" href={`mailto:${site.email}`}>{site.email}</a>
+          <a class="button button-quiet" href={site.linkedin} rel="noopener noreferrer">LinkedIn</a>
+        </div>
       </div>
       <ul class="services" role="list">
         {services.map((s) => (
@@ -108,50 +135,68 @@ const services = [
       </ul>
     </div>
   </section>
-
-  <section class="section contact" id="contact" aria-labelledby="contact-title">
-    <div class="container measure">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title">Hiring for AI, ML or data roles in Toronto, or have a process worth automating?</h2>
-      <p class="lead">Email is the fastest way to reach me. A contact form will be added before launch.</p>
-      <div class="cluster actions">
-        <a class="button button-primary" href={`mailto:${site.email}`}>{site.email}</a>
-        <a class="button button-quiet" href={site.linkedin} rel="noopener noreferrer">LinkedIn</a>
-      </div>
-    </div>
-  </section>
 </Base>
 
 <style>
-  .hero { padding-block: clamp(2.5rem, 8vw, 6rem) var(--space-8); }
-  .hero-grid { display: grid; gap: var(--space-5); }
-  .hero h1 { max-width: 22ch; }
+  .hero-band {
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgb(34 211 238 / 0.12), transparent 60%),
+      radial-gradient(700px 400px at -10% 30%, rgb(167 139 250 / 0.08), transparent 60%),
+      var(--night);
+    padding-bottom: var(--space-8);
+  }
+  .hero { padding-block: clamp(3rem, 9vw, 7rem) var(--space-7); display: grid; gap: var(--space-5); }
+  .hero .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--electric); box-shadow: 0 0 0 0 rgb(34 211 238 / 0.6); animation: pulse 2.4s var(--ease) 3; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgb(34 211 238 / 0); } 100% { box-shadow: 0 0 0 0 rgb(34 211 238 / 0); } }
+  .hero h1 { max-width: 18ch; color: #fff; }
+  .hl { color: var(--electric); }
+  .hero .lead { color: var(--night-muted); max-width: 38rem; }
   .actions { margin-top: var(--space-2); }
   .text-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-2); font-weight: 500; font-size: var(--step--1); }
-  .resume-note { font-size: var(--step--1); color: var(--ink-muted); }
+  .stats { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-7); margin: var(--space-5) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--night-rule); }
+  .stats div { display: grid; gap: var(--space-1); }
+  .stats dt { font: 400 0.8125rem / 1.3 var(--font-mono); color: var(--night-muted); order: 2; }
+  .stats dd { margin: 0; font: 600 var(--step-3) / 1 var(--font-display); letter-spacing: -0.03em; color: #fff; order: 1; }
 
-  .records { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .map-section { padding-top: var(--space-7); border-top: 1px solid var(--night-rule); }
+  .map-section .lead { color: var(--night-muted); }
+  .map-section h2 { color: #fff; }
+
+  .cards { display: grid; gap: var(--space-5); }
+  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 
   .two-col { display: grid; gap: var(--space-6); align-items: start; }
-  @media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1.4fr; gap: var(--space-8); } }
-  .timeline { list-style: none; margin: 0; padding: 0; }
-  .timeline li { padding-block: var(--space-4); border-top: 1px solid var(--rule); display: grid; gap: var(--space-1); }
-  .timeline li:first-child { border-top: 0; padding-top: 0; }
-  .t-dates { font: 400 0.8125rem / 1.4 var(--font-mono); color: var(--ink-muted); }
-  .org { font-weight: 400; color: var(--ink-2); }
-  .t-note { color: var(--ink-2); margin-top: 0; }
-  .edu { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--step--1); }
-
-  .principles, .services { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
-  @media (min-width: 760px) {
-    .principles { grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-7); }
-    .services { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+  @media (min-width: 900px) {
+    .two-col { grid-template-columns: 1fr 1.4fr; gap: var(--space-8); }
+    .sticky-head { position: sticky; top: 6rem; }
   }
-  .principles li, .services li { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 2px solid var(--ink); align-content: start; }
-  .principles p, .services p { color: var(--ink-2); margin-top: 0; }
-  .principles h3 { font-family: var(--font-serif); font-size: var(--step-1); }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--rule); }
+  .timeline li { position: relative; padding: 0 0 var(--space-6) var(--space-5); display: grid; gap: var(--space-1); }
+  .timeline li::before { content: ''; position: absolute; left: -7px; top: 0.35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--signal); }
+  .timeline li:first-child::before { background: var(--signal); }
+  .t-dates { font: 400 0.8125rem / 1.4 var(--font-mono); color: var(--ink-muted); }
+  .org { font-weight: 400; color: var(--ink-muted); }
+  .t-note { color: var(--ink-2); margin-top: 0; }
+  .edu { padding: var(--space-4) var(--space-5); background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--radius); color: var(--ink-2); font-size: var(--step--1); }
 
-  .contact { background: var(--paper-sunk); }
-  .contact .section-head { margin-bottom: 0; }
-  .contact h2 { margin-block: var(--space-3) var(--space-4); }
+  .principles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+  @media (min-width: 760px) { .principles { grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-7); } }
+  .principles li { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--rule); align-content: start; }
+  .p-n { font: 500 0.8125rem / 1 var(--font-mono); color: var(--signal); }
+  .principles p { color: var(--ink-2); margin-top: 0; }
+
+  .closing {
+    background: radial-gradient(800px 400px at 100% 100%, rgb(34 211 238 / 0.1), transparent 60%), var(--night);
+    padding-block: var(--space-9);
+  }
+  .closing-grid { display: grid; gap: var(--space-7); }
+  @media (min-width: 960px) { .closing-grid { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+  .closing h2 { color: #fff; margin-block: var(--space-3) var(--space-4); max-width: 18ch; }
+  .closing .lead { color: var(--night-muted); }
+  .services { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .services li { padding: var(--space-4) var(--space-5); border: 1px solid var(--night-rule); border-radius: var(--radius); background: var(--night-raised); display: grid; gap: var(--space-1); }
+  .services h3 { font-size: var(--step-0); color: #fff; }
+  .services p { color: var(--night-muted); font-size: var(--step--1); margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 </style>

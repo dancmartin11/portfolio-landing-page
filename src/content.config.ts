@@ -3,19 +3,22 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Maturity labels from the content brief. A record's label is shown on every
- * page that mentions it, so planned work can never look finished.
+ * Maturity labels from the content brief. A record's label is shown wherever
+ * it appears, so planned work can never look finished.
  */
 export const STATUSES = [
-  'Production implementation',
-  'Completed professional project',
+  'Production work',
+  'Professional work',
   'Completed academic project',
   'Completed academic team project',
-  'Research prototype',
+  'Completed lab',
   'In development',
   'Planned',
   'Confidential',
 ] as const;
+
+/** Domains double as the categorical colors in the work map. */
+export const DOMAINS = ['finance', 'energy', 'vision', 'language', 'data'] as const;
 
 const claim = z.object({
   text: z.string(),
@@ -30,18 +33,22 @@ const work = defineCollection({
     shortTitle: z.string(),
     order: z.number(),
     status: z.enum(STATUSES),
-    domain: z.string(),
-    question: z.string(),
-    constraint: z.string(),
-    decision: z.string(),
-    result: z.string(),
+    domain: z.enum(DOMAINS),
+    group: z.enum(['flagship', 'professional', 'research', 'planned']),
+    summary: z.string(),
+    /** Skill tags with weights 1 (core) or 0.5 (supporting). Drive the work map. */
+    tags: z.record(z.string(), z.number().min(0).max(1)),
+    question: z.string().optional(),
+    constraint: z.string().optional(),
+    decision: z.string().optional(),
+    result: z.string().optional(),
+    metric: z.object({ value: z.string(), label: z.string() }).optional(),
     role: z.string(),
     team: z.string(),
     dates: z.string(),
-    stack: z.array(z.string()),
-    repo: z.url(),
+    stack: z.array(z.string()).default([]),
+    repo: z.url().optional(),
     hasPage: z.boolean().default(false),
-    featured: z.boolean().default(false),
     claims: z.array(claim).min(1),
   }),
 });

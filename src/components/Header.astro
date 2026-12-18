@@ -1,16 +1,16 @@
 ---
 import { site } from '../data/site';
 const links = [
-  { href: '/#work', label: 'Work' },
+  { href: '/#map', label: 'Work map' },
+  { href: '/#records', label: 'Records' },
   { href: '/#experience', label: 'Experience' },
-  { href: '/#services', label: 'Services' },
   { href: '/#contact', label: 'Contact' },
 ];
 ---
 
 <header class="site-header">
   <div class="container bar">
-    <a class="wordmark" href="/">{site.name}</a>
+    <a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>{site.name}</a>
     <nav aria-label="Primary">
       <ul>
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
@@ -24,46 +24,32 @@ const links = [
     position: sticky;
     top: 0;
     z-index: 10;
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: saturate(1.2) blur(6px);
-    border-bottom: 1px solid var(--rule);
+    background: rgb(7 11 20 / 0.86);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--night-rule);
+    color: var(--night-ink);
   }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    min-height: 3.75rem;
-  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 3.75rem; }
   .wordmark {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: 1.2rem;
-    color: var(--ink);
-    text-decoration: none;
-    font-variation-settings: 'opsz' 24;
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    font: 600 1.0625rem / 1 var(--font-display); letter-spacing: -0.02em;
+    color: var(--night-ink); text-decoration: none; min-height: 44px;
   }
-  ul {
-    display: flex;
-    gap: var(--space-1);
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .mark {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #a5f3fc, var(--electric) 55%, #0e7490);
+    box-shadow: 0 0 0 3px rgb(34 211 238 / 0.18);
   }
+  ul { display: flex; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
   nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: var(--space-3);
-    color: var(--ink-2);
-    font-size: var(--step--1);
-    font-weight: 500;
-    text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-3);
+    color: var(--night-muted); font-size: var(--step--1); font-weight: 500; text-decoration: none; border-radius: 6px;
   }
-  nav a:hover { color: var(--signal); text-decoration: underline; }
-  @media (max-width: 560px) {
-    .bar { flex-direction: column; align-items: flex-start; gap: 0; padding-block: var(--space-2); }
+  nav a:hover { color: var(--night-ink); background: var(--night-raised); }
+  :focus-visible { outline: 3px solid var(--electric); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    .bar { flex-direction: column; align-items: flex-start; gap: 0; padding-block: var(--space-1); }
     nav { margin-inline-start: calc(-1 * var(--space-3)); }
-    nav a { padding-inline: var(--space-3); }
+    nav a { padding-inline: var(--space-3); font-size: 0.8125rem; }
   }
 </style>
