@@ -1,6 +1,6 @@
 /** Facts used across pages. Each one is listed in docs/content-verification.md. */
 export const site = {
-  name: 'Dan Castillo',
+  name: 'Daniel Castillo',
   legalName: 'Daniel Alejandro Castillo Martín',
   role: 'Data Scientist',
   location: 'Toronto, Ontario',

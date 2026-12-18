@@ -1,8 +1,8 @@
-# Dan Castillo, portfolio
+# Daniel Castillo: Professional Portfolio Website
 
-Personal site for Dan Castillo, a Toronto data scientist working across applied machine learning, data engineering and automation, with a background in finance and operations.
+Professional portfolio website of Daniel Castillo, a Toronto data scientist who builds end-to-end data solutions (pipelines and data architecture, analytics, machine learning and AI), with a background in finance and fintech.
 
-**Status: Gate 2 prototype, round 2.** This branch rebuilds the site in the "Decision Record" direction approved on Dec 17, 2026, revised on Dec 18 around an interactive work map. It is not deployed. The previous static site remains on `main` (commit `73102cd`) and is the rollback point.
+**Status:** the Astro rebuild with the interactive work map is on `main` (merged Dec 18, 2026). Not deployed yet. The previous static site is at commit `73102cd` if a rollback is ever needed.
 
 ## Creative concept
 
