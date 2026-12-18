@@ -1,7 +1,7 @@
 ---
 title: Document operations platform
 shortTitle: Document operations
-order: 12
+order: 13
 status: Planned
 domain: data
 group: planned

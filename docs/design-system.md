@@ -63,7 +63,7 @@ The earlier serif proposal was dropped after review: it read as academic rather 
 | Big evidence numbers on record cards (USD 2.90M, 90 → 75 kWh, 76.67%, 309 → 59) | Serial position and scanning: a single figure per card is what a skimmer keeps |
 | Whole card is the link target; at least 44 px targets elsewhere | Fitts's law; WCAG 2.5.8 target size |
 | Linked highlighting between map dots and list rows | Recognition over recall; proximity of label and data |
-| Results list collapses non-matches behind "Show the other N projects" | Miller's law and Hick's law: a short ranked list beats thirteen rows |
+| Results list collapses non-matches behind "Show the other N projects" | Miller's law and Hick's law: a short ranked list beats fourteen rows |
 | Sticky section title in Experience on wide screens | Keeps context while reading a long list |
 
 ## 5. Motion

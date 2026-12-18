@@ -1,7 +1,7 @@
 ---
 title: DataFoundry
 shortTitle: DataFoundry
-order: 11
+order: 12
 status: Planned
 domain: data
 group: planned

@@ -1,7 +1,7 @@
 ---
 title: Enterprise AI blueprint
 shortTitle: Enterprise AI blueprint
-order: 13
+order: 14
 status: Planned
 domain: language
 group: planned

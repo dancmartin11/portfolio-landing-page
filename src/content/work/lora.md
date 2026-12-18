@@ -1,7 +1,7 @@
 ---
 title: Fine-tuning with LoRA
 shortTitle: LoRA fine-tuning
-order: 9
+order: 10
 status: Completed lab
 domain: language
 group: research

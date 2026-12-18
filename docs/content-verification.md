@@ -66,3 +66,22 @@ Status values: Verified, Pending verification, Requires permission, Removed, Ill
 | "3+ years in data roles since 2023" | Home | Verified | Grupo Toka Data Scientist from Oct 2023, continuous data roles since | Publish |
 | Planned projects shown on the map (DataFoundry, Document operations, Enterprise AI blueprint) | Home | Verified as plans | Master memory sections 9.1 to 9.3 | Publish only as Planned, ranked last |
 | Job-search wording removed ("roles in Toronto", resume note) | Home | Decision by Daniel, Dec 18 | Thread message | Do not reintroduce |
+
+## Added for the copy rewrite (Dec 18, 2026)
+
+Sources: Daniel's resume (Word file shared Dec 18, 2026), his LinkedIn About section (screenshot shared Dec 18, 2026), and the public repositories. Daniel approved every figure below for publication on Dec 18, 2026. His phone number is in the resume and is never published.
+
+| Claim | Source page | Status | Evidence | Publication decision |
+|---|---|---|---|---|
+| Arrendamex: automation of a process that took about 25 hours a week, now monthly in about one hour; leads data architecture; NetSuite and Azure | Home | Approved | Resume, Arrendamex section; LinkedIn About | Publish |
+| Grupo Toka: automated SQL and Python matching system and negotiations that enabled recovery of a delinquent portfolio over MXN 50 million | Home | Approved | Resume, Analytics Engineering and Reconciliation Team Lead; LinkedIn About | Publish |
+| Grupo Toka: end-to-end ML pipeline forecasting critical financial flows, deployed, MAPE under 15%; automated real-time fraud alerts | Home | Approved | Resume, Analytics Engineer; LinkedIn About | Publish |
+| Grupo Toka titles: Analytics Engineer (Oct 2023 to Jan 2025), Analytics Engineering and Reconciliation Team Lead (Jan 2025 to Oct 2025) | Home | Verified | Resume | Publish; replaces "Data Scientist" and "BI Coordinator" |
+| Sanmina: on-time delivery of RMA units for a data-server client from 60% to 95% | Home | Approved | Resume | Publish |
+| Smartrader: Data Science Intern (Aug 2021 to Feb 2022), Customer Success Manager (Mar 2022 to Jan 2023), spoke at an industry event | Home | Verified | Resume | Publish as one combined entry |
+| "5 years across finance, fintech and operations" | Home | Verified | Continuous roles since Aug 2021 in the resume | Publish |
+| Bachelor's GPA 96.88/100, Outstanding EGEL-ADMON (CENEVAL), finance student council president | Home | Approved | Resume, Education | Publish |
+| MarketSignal AI: fine-tuned FinBERT 0.883 macro F1 on 5,200 news headlines and 0.782 on 997 Stocktwits posts; TF-IDF baseline 0.630 and 0.762; post gap inside the bootstrap interval | Home | Verified | market-signal-ai README.md and docs/evaluation.md, commit 6dad600 | Publish as in development |
+| Humber average of about 92.5 | Not shown | Approved | Master memory, approximate | Omitted: approximate figure, and the resume does not list it |
+| Certifications | Not shown | Pending verification | On LinkedIn, which cannot be read from this environment | Omitted until Daniel confirms the list |
+| Thesis and hero line "I turn raw data into systems that recover money, save time and predict what comes next." | Home | Pending Daniel's review | Copy rewrite | Replaces the Gate 2 thesis |

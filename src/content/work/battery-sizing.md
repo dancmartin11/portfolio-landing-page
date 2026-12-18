@@ -1,10 +1,10 @@
 ---
 title: Wind and battery risk planning
 shortTitle: Battery sizing
-order: 2
+order: 9
 status: Completed academic project
 domain: energy
-group: flagship
+group: research
 summary: Sizes the battery for a Toronto wind microgrid against a reliability target, testing whether WGAN-GP weather scenarios lead to a smaller battery.
 tags: { generative-ai: 1, gan: 1, simulation: 1, energy: 1, time-series: 1, pytorch: 1, optimization: 0.5, evaluation: 0.5, python: 0.5 }
 question: How small can the battery in a Toronto wind microgrid be and still meet a 35% unmet-demand target?

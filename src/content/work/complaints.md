@@ -1,7 +1,7 @@
 ---
 title: U.S. financial complaints classification
 shortTitle: Complaints classification
-order: 10
+order: 11
 status: Completed academic project
 domain: language
 group: research

@@ -5,7 +5,7 @@ export const site = {
   role: 'Data Scientist',
   location: 'Toronto, Ontario',
   thesis:
-    'I build data systems and models for decisions that have a budget, a limit and a cost of being wrong.',
+    'I build end-to-end data solutions, from pipelines and architecture to machine learning and AI, measured in money, time and risk.',
   email: 'danc.martin11@gmail.com',
   github: 'https://github.com/dancmartin11',
   linkedin: 'https://www.linkedin.com/in/dancm1199/',
