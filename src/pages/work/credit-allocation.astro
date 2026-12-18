@@ -1,0 +1,181 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import CapFigure from '../../components/CapFigure.astro';
+import { policies, creditSource } from '../../data/credit';
+import { DOMAIN_LABEL } from '../../data/domains';
+
+const entry = (await getEntry('work', 'credit-allocation'))!;
+const d = entry.data;
+const pipeline = [
+  { step: 'Freddie Mac samples', note: '2017, 2019 and 2022 annual standard samples: 150,000 originations and 6,966,038 monthly records' },
+  { step: 'PySpark join', note: 'Origination and servicing joined by loan ID, one row per eligible loan at first report' },
+  { step: 'Risk models', note: 'FICO band benchmark, Random Forest and Linear SVM fit on 2017, selected on early 2019' },
+  { step: 'Calibration', note: 'Sigmoid mapping fit on late 2019, checked on 2022' },
+  { step: 'Expected contribution', note: 'Interest less funding, servicing and probability-weighted delinquency cost' },
+  { step: 'Allocation and replay', note: 'SciPy MILP against two greedy rules, 12 monthly decisions on 2022 loans' },
+];
+const toc = [
+  ['summary', 'Summary'], ['figure', 'The cap'], ['business', 'Business view'], ['engineering', 'Engineering view'], ['limits', 'Limits'], ['next', 'Next steps'], ['reproduce', 'Reproduce'],
+];
+---
+
+<Base title={d.title} description="Which mortgages to fund under a USD 200M monthly budget and a 4.5% delinquency cap. A whole-loan optimizer beat a risk-capped greedy rule by USD 2.90M in expected contribution on held-out 2022 Freddie Mac loans.">
+  <article>
+    <header class="record-head">
+      <div class="container">
+        <p class="eyebrow"><a href="/#work">Decision records</a> / {DOMAIN_LABEL[d.domain]}</p>
+        <h1>{d.title}</h1>
+        <p class="lead measure">{d.question}</p>
+      </div>
+    </header>
+
+    <div class="container layout">
+      <nav class="toc" aria-label="On this page">
+        <ol role="list">
+          {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ol>
+      </nav>
+
+      <div class="content">
+        <section id="summary" aria-label="Summary" class="summary">
+          <dl>
+            <div class="wide"><dt>Decision</dt><dd>{d.decision}.</dd></div>
+            <div class="wide"><dt>Result</dt><dd class="result">{d.result}</dd></div>
+            <div class="limit"><dt>Constraint</dt><dd>{d.constraint}</dd></div>
+            <div><dt>Status</dt><dd><StatusLabel status={d.status} /></dd></div>
+            <div><dt>My role</dt><dd>{d.role}</dd></div>
+            <div><dt>Context</dt><dd>{d.team}, {d.dates}</dd></div>
+            <div><dt>Stack</dt><dd>{d.stack.join(', ')}</dd></div>
+            <div><dt>Repository</dt><dd><a href={d.repo} rel="noopener noreferrer">credit-allocation-risk-optimizer</a></dd></div>
+          </dl>
+        </section>
+
+        <section id="figure" aria-labelledby="figure-title" class="block">
+          <h2 id="figure-title">What the cap buys</h2>
+          <p class="measure">The cap is the policy lever a credit committee actually sets. Moving it shows what each extra point of tolerated risk is worth under the same budget and economics.</p>
+          <CapFigure />
+        </section>
+
+        <section id="business" aria-labelledby="business-title" class="block prose">
+          <h2 id="business-title">Business view</h2>
+          <p>A lender with limited capital cannot fund every acceptable loan. The usual shortcut is to sort applications by margin or by a risk score and fund down the list until the money or the risk appetite runs out. That ignores how loans combine: a slightly riskier, high-margin loan can be the right choice if the rest of the month's book leaves room under the cap.</p>
+          <p>The replay compares three policies on the same held-out 2022 loans, with a USD 200 million budget each month and a 4.5% cap on projected delinquency.</p>
+          <div class="table-wrap" role="region" aria-label="Policy comparison table, scrolls sideways" tabindex="0">
+            <table>
+              <caption>Policies at the reference cap, 12 monthly decisions</caption>
+              <thead>
+                <tr><th scope="col">Policy</th><th scope="col">Loans funded</th><th scope="col">Principal</th><th scope="col">Expected contribution</th><th scope="col">Projected delinquency</th><th scope="col">Observed delinquency</th><th scope="col">Months above cap</th></tr>
+              </thead>
+              <tbody>
+                {policies.map((p) => (
+                  <tr data-best={p.name === 'Whole-loan optimizer' ? 'true' : undefined}>
+                    <th scope="row">{p.name}</th>
+                    <td>{p.loans.toLocaleString('en-CA')}</td>
+                    <td>USD {p.principalB.toFixed(3)}B</td>
+                    <td>USD {p.contributionM.toFixed(2)}M</td>
+                    <td>{p.projectedPct.toFixed(2)}%</td>
+                    <td>{p.observedPct.toFixed(2)}%</td>
+                    <td class={p.monthsOver > 0 ? 'over' : undefined}>{p.monthsOver}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="note">Source: <a href={`${creditSource.repo}#results`}>README results</a>, commit {creditSource.commit}. Contribution is a one-year scenario estimate on opening balances with assumed costs, not realized profit.</p>
+          <p>Margin first deploys the most money but breaks the cap in 11 of 12 months. Among the two policies that respect it, the optimizer funds almost the same number of loans as the greedy rule and earns USD 2.90 million more in expected contribution. The recommendation is not to switch on automated funding. It is a monthly shadow pilot in which Credit Risk and Treasury review the optimizer's selection next to the current approval process.</p>
+        </section>
+
+        <section id="engineering" aria-labelledby="eng-title" class="block prose">
+          <h2 id="eng-title">Engineering view</h2>
+          <ol class="pipeline" role="list" aria-label="Pipeline">
+            {pipeline.map((p, i) => (
+              <li><span class="p-num">{i + 1}</span><div><h3>{p.step}</h3><p>{p.note}</p></div></li>
+            ))}
+          </ol>
+          <h3>Decisions worth explaining</h3>
+          <ul>
+            <li><strong>A prediction is not an allocation.</strong> The models estimate the probability of reaching 60 or more days past due within 12 months. The optimizer turns that probability into expected contribution and chooses whole loans under two constraints: the monthly budget, and principal-weighted projected delinquency at or under the cap.</li>
+            <li><strong>Target at 60+ days.</strong> In the 2017 audit, 30+ days gave 1,528 events and 90+ only 182 among 45,314 known outcomes. 60+ (335 events) goes past a first missed payment while keeping enough events to learn from.</li>
+            <li><strong>Separate time periods for each job.</strong> Models were fit on 2017, selected on January to June 2019, calibrated on July to December 2019 and evaluated on 2022. No period does two jobs.</li>
+            <li><strong>A solver with a fallback.</strong> SciPy <code>milp</code> runs with a two-second limit and a 0.5% gap tolerance. Every solution is rechecked in dollars against both limits; if it fails, the greedy selection is used. All 12 reference solves passed, with a maximum reported gap of 0.367%.</li>
+          </ul>
+        </section>
+
+        <section id="limits" aria-labelledby="limits-title" class="block prose">
+          <h2 id="limits-title">Limits</h2>
+          <ul>
+            <li><strong>Calibration did not transfer cleanly.</strong> The Linear SVM ranked loans best in 2022 (average precision 0.0311), but its calibrated mean probability was 8.21% against 1.22% observed. Probabilities need revalidation by period and segment before a live cap is set.</li>
+            <li><strong>Contribution is a scenario.</strong> It holds opening balances fixed for a year and leaves out prepayment, recoveries, fees and discounting. Doubling the assumed event cost from 10% to 20% roughly halves expected contribution (USD 14.21M to USD 7.71M).</li>
+            <li><strong>These are acquired loans, not applications.</strong> The sample only contains loans that were originated, so it cannot say anything about access to credit for declined applicants.</li>
+          </ul>
+        </section>
+
+        <section id="next" aria-labelledby="next-title" class="block prose">
+          <h2 id="next-title">Next steps</h2>
+          <ul>
+            <li>Compare the SVM with the Random Forest on recent, fully observed loans. The raw forest averaged 1.57% against 1.22% observed, and its Brier score beat its own calibrated version.</li>
+            <li>Add active book, commitments and concentration limits to the optimizer before any pilot.</li>
+            <li>Publish the cap sweep as data so this page can show the full frontier rather than five points.</li>
+          </ul>
+        </section>
+
+        <section id="reproduce" aria-labelledby="repro-title" class="block prose">
+          <h2 id="repro-title">Reproduce</h2>
+          <p>Python 3.12 and JDK 17 or 21. Download the Freddie Mac 2017, 2019 and 2022 annual standard samples into <code>data/raw/</code>, install the project with its notebook extras and run <code>notebooks/01_credit_portfolio_allocation.ipynb</code> from top to bottom. Full instructions, including Windows and macOS commands, are in the <a href={`${d.repo}#reproduce-the-notebook`}>repository README</a>.</p>
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .record-head { padding-block: var(--space-7) var(--space-6); border-bottom: 1px solid var(--rule); }
+  .record-head .eyebrow a { color: inherit; }
+  .record-head h1 { margin-block: var(--space-3) var(--space-4); max-width: 20ch; }
+
+  .layout { display: grid; gap: var(--space-6); padding-block: var(--space-6) var(--space-8); }
+  @media (min-width: 1000px) { .layout { grid-template-columns: 11rem 1fr; gap: var(--space-8); } }
+  .toc { font-size: var(--step--1); }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+  .toc a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink-2); text-decoration: none; }
+  .toc a:hover { color: var(--signal); text-decoration: underline; }
+  @media (min-width: 1000px) {
+    .toc { position: sticky; top: 5rem; align-self: start; }
+    .toc ol { flex-direction: column; border-left: 1px solid var(--rule); }
+    .toc a { min-height: 36px; padding-left: var(--space-4); }
+  }
+
+  .content { min-width: 0; display: grid; gap: var(--space-8); }
+  .summary dl { margin: 0; display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); padding: var(--space-5); background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .summary .wide { grid-column: 1 / -1; }
+  .summary dt { font: 500 0.8125rem / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+  .summary dd { margin: var(--space-1) 0 0; }
+  .summary .result { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.3; }
+  .summary .limit { border-left: 3px solid var(--limit); padding-left: var(--space-3); }
+  .summary .limit dt { color: var(--limit); }
+
+  .block { display: grid; gap: var(--space-4); }
+  .prose { max-width: 46rem; }
+  .prose code { overflow-wrap: anywhere; }
+  .prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-3); }
+  .prose h3 { margin-top: var(--space-3); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-raised); }
+  .table-wrap table { min-width: 44rem; font-size: var(--step--1); }
+  caption { text-align: left; padding: var(--space-3) var(--space-3) 0; font-weight: 600; }
+  th, td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+  thead th { font-weight: 500; color: var(--ink-muted); }
+  th:first-child { text-align: left; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tr[data-best] { background: var(--signal-tint); }
+  td.over { color: var(--limit); font-weight: 600; }
+  .note { font-size: var(--step--1); color: var(--ink-muted); }
+
+  .pipeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .pipeline li { display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--space-3); position: relative; padding-bottom: var(--space-4); }
+  .pipeline li:not(:last-child)::before { content: ''; position: absolute; left: 1.05rem; top: 2.25rem; bottom: 0; border-left: 1px solid var(--rule-strong); }
+  .p-num { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border: 1px solid var(--rule-strong); border-radius: 50%; font: 500 var(--step--1) / 1 var(--font-mono); background: var(--paper); }
+  .pipeline h3 { margin: 0.35rem 0 0; font-size: var(--step-0); }
+  .pipeline p { color: var(--ink-2); font-size: var(--step--1); }
+</style>

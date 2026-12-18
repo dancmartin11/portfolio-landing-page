@@ -1,123 +1,55 @@
-# Dan Castillo — Portfolio
+# Dan Castillo, portfolio
 
-Personal site for a Toronto-based data scientist working across data engineering, applied machine learning, and intelligent automation. It is written for two readers at once: hiring managers and people looking for scoped freelance help. Both sit inside one professional identity.
+Personal site for Dan Castillo, a Toronto data scientist working across applied machine learning, data engineering and automation, with a background in finance and operations.
 
-The site is static HTML, CSS, and JavaScript. There is no framework and no build step.
+**Status: Gate 2 prototype, round 2.** This branch rebuilds the site in the "Decision Record" direction approved on Dec 17, 2026, revised on Dec 18 around an interactive work map. It is not deployed. The previous static site remains on `main` (commit `73102cd`) and is the rollback point.
 
-## Audience
+## Creative concept
 
-- **Hiring.** AI Engineer, Machine Learning Engineer, Data Scientist, Data Engineer, and Analytics Engineer roles, especially in Toronto financial institutions, fintech, and technology-driven companies.
-- **Freelance.** Business automation, data engineering, analytics infrastructure, and practical AI or ML prototypes.
+Every featured project is written as a decision record: the question, the constraint, the decision, the result and what is still uncertain. The homepage opens on a dark hero and a **work map**: every project placed by a PCA of its skill tags, searchable by cosine similarity like a small vector database. Reading sections are light. Electric cyan marks interaction; amber is reserved for limits such as caps, budgets and targets. Rationale and sources: `docs/design-system.md`.
 
-## Site structure
+## Stack
 
-```
-portfolio-landing-page/
-├── index.html          # Positioning, expertise, featured work, impact
-├── work.html           # Case file: one open project, blotter for the rest
-├── services.html       # Three scoped service categories
-├── about.html          # Background, timeline, skills, principles
-├── contact.html        # Direct links and a mailto draft form
-├── assets/
-│   ├── styles.css      # Design tokens and shared layout
-│   ├── main.js         # Menu, reveal, clipboard, contact draft
-│   └── favicon.svg
-├── docs/
-│   ├── content-verification.md
-│   └── implementation-summary.md
-└── README.md
-```
-
-Navigation labels are Home, Projects, Services, About, and Contact. The Projects page stays at `work.html` so existing links do not break.
-
-## Technology
-
-- Semantic HTML5
-- One shared stylesheet (`assets/styles.css`)
-- One shared script (`assets/main.js`), no runtime dependencies
-- Inter and JetBrains Mono from Google Fonts
+- [Astro](https://astro.build) in static output mode. No client framework.
+- Content collection in `src/content/work/`, validated by a schema in `src/content.config.ts`. Every record must carry a maturity status and at least one claim with its evidence.
+- Self-hosted, preloaded fonts from Fontsource: Geist and Geist Mono (SIL Open Font License).
+- Figures are SVG drawn at build time. A short script adds interaction; a data table under each figure works without JavaScript.
 
 ## Local development
 
-From the repository root:
+Requires Node.js 22 or later.
 
 ```bash
-python -m http.server 5173
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # writes dist/
+npm run preview   # serves dist/
 ```
 
-Open <http://localhost:5173>.
+## Project structure
 
-You can also open `index.html` directly. The contact draft and clipboard button are more reliable over HTTP than `file://`.
-
-## Deployment
-
-This is a static site. Any host that serves the folder as-is will work (Netlify, Cloudflare Pages, GitHub Pages, Azure Static Web Apps, or an internal web server). No build command. Publish the repository root.
-
-Do not deploy from this branch until the content review in `docs/content-verification.md` is accepted.
-
-After a production domain exists:
-
-- Add `<link rel="canonical">` on each page.
-- Add absolute `og:url` and `og:image` tags.
-- Add `sitemap.xml` and reference it from `robots.txt`.
-
-Those were left out on purpose so the site does not advertise a fictional domain.
-
-## Contact form
-
-There is no form backend. Submitting the form validates the fields in the browser and opens a `mailto:` draft to `danc.martin11@gmail.com`. The page never says the message was sent, because the site cannot know that.
-
-To replace this with a real delivery service later:
-
-1. Choose a provider you control (for example Formspree, Getform, or an Azure Function).
-2. In `assets/main.js`, post `FormData` only after validation succeeds.
-3. Show the delivered state only when the provider returns success.
-4. Add that provider's spam control (honeypot, captcha, or equivalent).
-5. Keep the plain email address on the page as a fallback.
-6. Do not commit API keys. Use the host's environment or the provider's public form id, and document which one is safe to expose.
+```
+src/
+  content.config.ts      Schema for project records
+  content/work/*.md      One file per project record
+  data/                  Site facts and published project results
+  components/            Header, Footer, WorkMap, RecordCard, StatusLabel, CapFigure
+  lib/workspace.ts       Tag vectors, PCA layout, cosine ranking for the work map
+  layouts/Base.astro     Page shell and metadata
+  pages/                 Home and project pages
+  styles/                Tokens and base styles
+public/                  Static files served as-is
+docs/                    Design system rationale and content verification register
+```
 
 ## Updating content
 
-Copy lives in the HTML files. Shared header, footer, and calls to action are duplicated on each page and need to be edited together.
+Add or edit a record in `src/content/work/`. Copy numbers from the project repository, name the file and commit in the record's `claims`, and add the claim to `docs/content-verification.md` in the same change. Do not publish a figure whose state is pending or withheld.
 
-When a claim changes, update `docs/content-verification.md` in the same change. Do not publish metrics, client results, or project statuses that are still marked pending or removed.
+## Quality checks run so far
 
-Projects that are plans (`AI Document Operations Platform`, `Financial Credit Risk Modeling`) should stay labeled that way until there is a working implementation and, if relevant, a real repository link.
+See `docs/content-verification.md` for claims. Gate 2 round 2 checks (local preview, Dec 18, 2026): axe-core with WCAG 2.2 AA rules found no violations on either page at 1280 and 390 px; no horizontal page overflow; no console errors; Lighthouse (mobile emulation, local server) scored 100 in all four categories on both pages, CLS 0. Production numbers will be recorded after deployment.
 
-## Testing
+## Not done yet
 
-```bash
-node --check assets/main.js
-python -m http.server 5173
-```
-
-Then check:
-
-- Every primary nav link and in-page project anchor.
-- The contact form with empty fields, a bad email, and a valid draft.
-- Mobile width: open and close the menu, including Escape.
-- Keyboard focus on links, the menu button, and form fields.
-- That the contact page does not show a success state before an email is actually delivered.
-
-No Lighthouse score is claimed here. Run one before launch if you want a number.
-
-## Known limitations
-
-- Contact delivery depends on the visitor's email app.
-- Mobile navigation needs JavaScript. Footer links still work without it. Desktop navigation does not need JavaScript.
-- Header and footer markup is copied across five files.
-- Canonical URL, social preview image, sitemap, and a hosted resume file are not set up.
-- Some business figures are intentionally absent until they are verified and approved. See the claim register.
-- SynchroniCITY is described only in general terms because of a sponsor NDA.
-- External fonts are loaded from Google Fonts.
-
-## Later
-
-- Confirm and, if approved, publish withheld outcome figures.
-- Add a current resume file and link it from About and Contact.
-- Approve any public SynchroniCITY description beyond the generic note.
-- Restore the Inveravocados case study only after its figures and delivery claims are confirmed.
-- Point the contact form at a verified form service.
-- Add canonical URLs, Open Graph image, and a sitemap once the domain is chosen.
-- Publish the document-operations platform and credit-risk project only when they exist.
-- Consider a small include step if keeping five copies of the header becomes painful.
+About, Services, Contact and the remaining record pages; contact form; resume; domain, canonical URLs, Open Graph image and sitemap; redirects from the old `.html` URLs; CI; full documentation set. These belong to Gate 3 and Gate 4.

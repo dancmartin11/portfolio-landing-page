@@ -1,0 +1,453 @@
+---
+/**
+ * The signature interaction: every project placed in a 2D projection of its
+ * skill-tag vector, and a query box that ranks projects by cosine similarity.
+ * Layout is computed at build time; the browser only runs the query.
+ * Without JavaScript the map and the full project list still render.
+ */
+import { getCollection } from 'astro:content';
+import { buildSpace, toVector } from '../lib/workspace';
+import { DOMAIN_LABEL } from '../data/domains';
+
+
+const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const space = buildSpace(entries.map((e) => ({ id: e.id, tags: e.data.tags })));
+
+const W = 800, H = 520, PAD = { l: 70, r: 70, t: 40, b: 40 };
+const px = (x: number) => PAD.l + x * (W - PAD.l - PAD.r);
+const py = (y: number) => PAD.t + (1 - y) * (H - PAD.t - PAD.b);
+
+const items = entries.map((e) => {
+  const [x, y] = space.points[e.id];
+  const href = e.data.hasPage ? `/work/${e.id}/` : e.data.repo ?? '#projects';
+  return {
+    id: e.id,
+    title: e.data.shortTitle,
+    status: e.data.status,
+    domain: e.data.domain,
+    group: e.data.group,
+    summary: e.data.summary,
+    href,
+    external: !e.data.hasPage && Boolean(e.data.repo),
+    x: px(x),
+    y: py(y),
+    vector: toVector(e.data.tags, space.vocab),
+  };
+});
+
+// Label placement: right of the point, or left near the right edge. Boxes use
+// an estimated text width, then overlapping labels are pushed apart.
+const CHAR = 7.9, LINE = 18;
+const labels = items.map((it) => {
+  const w = it.title.length * CHAR;
+  const anchor = it.x + 14 + w > W - 8 ? 'end' : 'start';
+  return { id: it.id, x: it.x, w, anchor, ly: it.y + 4 };
+});
+const left = (l: (typeof labels)[number]) => (l.anchor === 'start' ? l.x + 14 : l.x - 14 - l.w);
+for (let pass = 0; pass < 200; pass += 1) {
+  let moved = false;
+  for (const a of labels) {
+    for (const b of labels) {
+      if (a === b) continue;
+      const overlapX = left(a) < left(b) + b.w + 6 && left(b) < left(a) + a.w + 6;
+      const dy = a.ly - b.ly;
+      if (overlapX && Math.abs(dy) < LINE) {
+        const push = (LINE - Math.abs(dy)) / 2 + 0.25;
+        const dir = dy === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dy);
+        a.ly += dir * push;
+        b.ly -= dir * push;
+        moved = true;
+      }
+    }
+  }
+  if (!moved) break;
+}
+for (const l of labels) l.ly = Math.min(H - 8, Math.max(16, l.ly));
+const labelOf = (id: string) => labels.find((l) => l.id === id)!;
+
+// Biplot hints: where the strongest tags pull in the projected plane. A hint
+// that would sit on a project label is dropped.
+const boxes = labels.map((l) => ({ x0: left(l) - 8, x1: left(l) + l.w + 8, y0: l.ly - 16, y1: l.ly + 8 }));
+const tagHints = space.vocab
+  .map((t, j) => ({ t: t.replace(/-/g, ' '), v: [space.components[0][j], space.components[1][j]] }))
+  .map((h) => ({ ...h, m: Math.hypot(h.v[0], h.v[1]) }))
+  .sort((a, b) => b.m - a.m)
+  .slice(0, 12)
+  .map((h) => {
+    const ux = h.v[0] / h.m, uy = h.v[1] / h.m;
+    const x = W / 2 + ux * (W / 2 - 24), y = H / 2 - uy * (H / 2 - 20);
+    const anchor = ux > 0.35 ? 'end' : ux < -0.35 ? 'start' : 'middle';
+    const w = h.t.length * 8.4;
+    const x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+    return { t: h.t, x, y: y + 4, anchor, x0, x1: x0 + w, y0: y - 10, y1: y + 8 };
+  })
+  .filter((h) => !boxes.some((b) => h.x0 < b.x1 && b.x0 < h.x1 && h.y0 < b.y1 && b.y0 < h.y1))
+  .filter((h, i, arr) => !arr.slice(0, i).some((o) => h.x0 < o.x1 && o.x0 < h.x1 && h.y0 < o.y1 && o.y0 < h.y1))
+  .slice(0, 7);
+
+const payload = {
+  vocab: space.vocab,
+  mean: space.mean,
+  components: space.components,
+  range: space.range,
+  box: { W, H, PAD },
+  items: items.map(({ id, title, status, domain, href, external, x, y, vector, group }) => ({ id, title, status, domain, href, external, x, y, vector, planned: group === 'planned' })),
+};
+
+const suggestions = ['credit risk', 'forecasting', 'market sentiment', 'computer vision', 'data pipelines', 'generative AI', 'automation'];
+---
+
+<div class="workmap" data-workmap>
+  <form class="query" role="search" data-query-form>
+    <label for="work-query" class="query-label">Search my work the way a vector database would</label>
+    <div class="query-row">
+      <span class="prompt" aria-hidden="true">&gt;</span>
+      <input id="work-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try credit risk, computer vision or data pipelines" />
+      <button type="submit" class="run">Search</button>
+    </div>
+    <div class="chips" aria-label="Example searches">
+      {suggestions.map((s) => <button type="button" class="chip" data-suggest={s}>{s}</button>)}
+      <button type="button" class="chip chip-clear" data-clear hidden>Clear</button>
+    </div>
+  </form>
+
+  <div class="stage">
+    <figure class="map">
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="map-title map-desc">
+        <title id="map-title">Map of projects by the skills they use</title>
+        <desc id="map-desc">Each dot is a project. Projects that use similar skills sit close together. The full list of projects follows the map.</desc>
+        <g class="grid" aria-hidden="true">
+          {[0.25, 0.5, 0.75].map((f) => <line x1={W * f} x2={W * f} y1="0" y2={H} />)}
+          {[0.25, 0.5, 0.75].map((f) => <line x1="0" x2={W} y1={H * f} y2={H * f} />)}
+        </g>
+        <g class="hints" aria-hidden="true">
+          {tagHints.map((h) => <text x={h.x} y={h.y} text-anchor={h.anchor}>{h.t}</text>)}
+        </g>
+        <g class="links" data-links aria-hidden="true"></g>
+        <g class="query-point" data-qpoint aria-hidden="true">
+          <circle r="16" class="q-halo" />
+          <circle r="6" class="q-core" />
+        </g>
+        <g class="points">
+          {items.map((it) => {
+            const l = labelOf(it.id);
+            return (
+              <a href={it.href} class="pt" data-id={it.id} data-domain={it.domain} data-group={it.group} aria-label={`${it.title}, ${it.status}`} {...(it.external ? { rel: 'noopener noreferrer' } : {})}>
+                <circle class="hit" cx={it.x} cy={it.y} r="18" />
+                <circle class="dot" cx={it.x} cy={it.y} r={it.group === 'flagship' ? 8 : 6} />
+                <text class="lbl" x={l.anchor === 'start' ? it.x + 14 : it.x - 14} y={l.ly} text-anchor={l.anchor}>{it.title}</text>
+              </a>
+            );
+          })}
+        </g>
+      </svg>
+      <figcaption class="legend">
+        <ul role="list">
+          {Object.entries(DOMAIN_LABEL).map(([k, v]) => <li><span class="swatch" data-domain={k}></span>{v}</li>)}
+        </ul>
+        <ul role="list">
+          <li><span class="shape filled"></span>Completed or professional</li>
+          <li><span class="shape ring"></span>In development</li>
+          <li><span class="shape dashed"></span>Planned</li>
+          <li><span class="shape query"></span>Your search</li>
+        </ul>
+      </figcaption>
+    </figure>
+
+    <div class="results">
+      <p class="results-head" data-results-head aria-live="polite">All {items.length} projects</p>
+      <ol class="result-list" data-results role="list">
+        {items.map((it) => (
+          <li data-id={it.id}>
+            <a href={it.href} {...(it.external ? { rel: 'noopener noreferrer' } : {})}>
+              <span class="r-title"><span class="swatch" data-domain={it.domain}></span>{it.title}</span>
+              <span class="r-meta">{it.status}</span>
+              <span class="r-score" data-score hidden><span class="bar"><span></span></span><span class="num"></span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <button type="button" class="more" data-more hidden>Show all projects</button>
+    </div>
+  </div>
+
+  <p class="method">
+    How this works: each project is a vector of weighted skill tags. The map is a two-component PCA of those vectors, computed when the site is built; faint words show where the strongest tags pull. A search becomes a tag vector and projects are ranked by cosine similarity. It is a small, honest version of vector search, not a neural embedding.
+  </p>
+
+  <script type="application/json" data-space set:html={JSON.stringify(payload)} />
+</div>
+
+<script>
+  import { dot, normalize, project, queryTags } from '../lib/workspace';
+
+  interface Item { id: string; title: string; x: number; y: number; vector: number[]; planned: boolean }
+  interface Payload {
+    vocab: string[];
+    mean: number[];
+    components: [number[], number[]];
+    range: { min: [number, number]; max: [number, number] };
+    box: { W: number; H: number; PAD: { l: number; r: number; t: number; b: number } };
+    items: Item[];
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-workmap]')) {
+    const data = JSON.parse(root.querySelector('[data-space]')!.textContent!) as Payload;
+    const form = root.querySelector<HTMLFormElement>('[data-query-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+    more.addEventListener('click', () => {
+      root.classList.add('show-all');
+      more.hidden = true;
+    });
+    const head = root.querySelector<HTMLElement>('[data-results-head]')!;
+    const list = root.querySelector<HTMLOListElement>('[data-results]')!;
+    const links = root.querySelector<SVGGElement>('[data-links]')!;
+    const qpoint = root.querySelector<SVGGElement>('[data-qpoint]')!;
+    const rows = new Map([...list.querySelectorAll<HTMLLIElement>('li')].map((li) => [li.dataset.id!, li]));
+    const pts = new Map([...root.querySelectorAll<SVGAElement>('.pt')].map((p) => [p.dataset.id!, p]));
+    const originalOrder = [...rows.keys()];
+    const { W, H, PAD } = data.box;
+
+    const reset = () => {
+      root.classList.remove('is-querying', 'show-all');
+      more.hidden = true;
+      
+      links.replaceChildren();
+      clear.hidden = true;
+      for (const id of originalOrder) {
+        const li = rows.get(id)!;
+        li.classList.remove('is-dim', 'is-top', 'is-planned-first');
+        li.querySelector<HTMLElement>('[data-score]')!.hidden = true;
+        list.append(li);
+        pts.get(id)!.classList.remove('is-dim', 'is-top');
+      }
+      head.textContent = `All ${originalOrder.length} projects`;
+    };
+
+    const run = (text: string) => {
+      const tags = queryTags(text, data.vocab);
+      if (!Object.keys(tags).length) {
+        reset();
+        head.textContent = `No tag matched "${text}". Try one of the examples.`;
+        return;
+      }
+      const q = normalize(data.vocab.map((t) => tags[t] ?? 0));
+      const ranked = data.items
+        .map((it) => ({ it, score: dot(q, it.vector) }))
+        .sort((a, b) => Number(a.it.planned) - Number(b.it.planned) || b.score - a.score);
+      const best = Math.max(...ranked.map((r) => r.score)) || 1;
+      let shownPlannedHead = false;
+
+      root.classList.add('is-querying');
+      clear.hidden = false;
+      const [qx, qy] = project(q, data);
+      const cx = PAD.l + Math.min(1.05, Math.max(-0.05, qx)) * (W - PAD.l - PAD.r);
+      const cy = PAD.t + (1 - Math.min(1.05, Math.max(-0.05, qy))) * (H - PAD.t - PAD.b);
+      qpoint.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)})`);
+      
+
+      links.replaceChildren();
+      ranked.forEach(({ it, score }, rank) => {
+        const li = rows.get(it.id)!;
+        const pt = pts.get(it.id)!;
+        const top = rank < 3 && score > 0.05 && !it.planned;
+        li.classList.toggle('is-planned-first', it.planned && !shownPlannedHead && score > 0.05);
+        if (it.planned && score > 0.05) shownPlannedHead = true;
+        const dim = score <= 0.05;
+        li.classList.toggle('is-top', top);
+        li.classList.toggle('is-dim', dim);
+        pt.classList.toggle('is-top', top);
+        pt.classList.toggle('is-dim', dim);
+        const scoreEl = li.querySelector<HTMLElement>('[data-score]')!;
+        scoreEl.hidden = false;
+        scoreEl.querySelector<HTMLElement>('.bar span')!.style.width = `${Math.max(0, (score / best) * 100).toFixed(0)}%`;
+        scoreEl.querySelector<HTMLElement>('.num')!.textContent = score.toFixed(2);
+        list.append(li);
+        if (top) {
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('x1', cx.toFixed(1));
+          line.setAttribute('y1', cy.toFixed(1));
+          line.setAttribute('x2', String(it.x));
+          line.setAttribute('y2', String(it.y));
+          line.style.opacity = String(0.35 + 0.65 * (score / best));
+          links.append(line);
+        }
+      });
+      const matched = ranked.filter((r) => r.score > 0.05).length;
+      head.textContent = `${matched} of ${ranked.length} projects match "${text}", ranked by cosine similarity. Planned work is listed last.`;
+      const hiddenCount = ranked.length - matched;
+      more.hidden = hiddenCount === 0;
+      more.textContent = `Show the other ${hiddenCount} projects`;
+      root.classList.remove('show-all');
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (text) run(text);
+      else reset();
+    });
+    input.addEventListener('input', () => {
+      if (!input.value.trim()) reset();
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((b) =>
+      b.addEventListener('click', () => {
+        input.value = b.dataset.suggest!;
+        run(input.value);
+      }),
+    );
+    clear.addEventListener('click', () => {
+      input.value = '';
+      reset();
+      input.focus();
+    });
+
+    // Linked highlighting between the map and the list.
+    const hover = (id: string, on: boolean) => {
+      pts.get(id)?.classList.toggle('is-hover', on);
+      rows.get(id)?.classList.toggle('is-hover', on);
+    };
+    for (const [id, el] of [...pts, ...rows]) {
+      el.addEventListener('pointerenter', () => hover(id, true));
+      el.addEventListener('pointerleave', () => hover(id, false));
+      el.addEventListener('focusin', () => hover(id, true));
+      el.addEventListener('focusout', () => hover(id, false));
+    }
+  }
+</script>
+
+<style>
+  .workmap {
+    --d-finance: #5bc0eb;
+    --d-energy: #4cc38a;
+    --d-vision: #a78bfa;
+    --d-language: #f472b6;
+    --d-data: #fb923c;
+    display: grid;
+    gap: var(--space-5);
+    color: var(--night-ink);
+  }
+  [data-domain='finance'] { --c: var(--d-finance); }
+  [data-domain='energy'] { --c: var(--d-energy); }
+  [data-domain='vision'] { --c: var(--d-vision); }
+  [data-domain='language'] { --c: var(--d-language); }
+  [data-domain='data'] { --c: var(--d-data); }
+
+  .query { display: grid; gap: var(--space-3); }
+  .query-label { font: 500 var(--step--1) / 1.4 var(--font-mono); color: var(--night-muted); letter-spacing: 0.02em; }
+  .query-row {
+    display: flex; align-items: center; gap: var(--space-2);
+    background: var(--night-raised); border: 1px solid var(--night-rule); border-radius: 10px;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .query-row:focus-within { border-color: var(--electric); box-shadow: 0 0 0 4px rgb(34 211 238 / 0.15); }
+  .prompt { font-family: var(--font-mono); color: var(--electric); }
+  .query input {
+    flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; color: var(--night-ink);
+    font: 400 var(--step-0) / 1.2 var(--font-mono);
+  }
+  .query input::placeholder { color: var(--night-muted); }
+  .query input:focus { outline: none; }
+  .run {
+    min-height: 44px; padding-inline: var(--space-4); border: 0; border-radius: 7px;
+    background: var(--electric); color: var(--night); font: 600 var(--step--1) / 1 var(--font-sans); cursor: pointer;
+  }
+  .run:hover { background: #67e8f9; }
+  .run:focus-visible, .chip:focus-visible { outline: 3px solid var(--electric); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip {
+    min-height: 36px; padding: 0 var(--space-3); border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--night-rule); background: transparent; color: var(--night-ink);
+    font: 400 0.8125rem / 1 var(--font-mono);
+    transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .chip:hover { border-color: var(--electric); background: rgb(34 211 238 / 0.08); }
+  .chip-clear { color: var(--night-muted); }
+
+  .stage { display: grid; gap: var(--space-5); }
+  @media (min-width: 960px) { .stage { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; } }
+
+  .map { margin: 0; background: var(--night-raised); border: 1px solid var(--night-rule); border-radius: 12px; padding: var(--space-3); display: grid; gap: var(--space-3); }
+  .map svg { width: 100%; font-family: var(--font-mono); }
+  .grid line { stroke: var(--night-rule); stroke-dasharray: 2 6; }
+  .hints text { fill: var(--night-faint); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .links line { stroke: var(--electric); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .q-halo { fill: rgb(34 211 238 / 0.15); stroke: var(--electric); stroke-width: 1; }
+  .q-core { fill: var(--electric); }
+  .q-label { fill: var(--electric); font-size: 12px; }
+
+  .pt { cursor: pointer; }
+  .pt .hit { fill: transparent; }
+  .pt .dot { fill: var(--c); stroke: var(--night-raised); stroke-width: 2; transition: r var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+  .pt[data-group='planned'] .dot { fill: var(--night-raised); stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
+  .pt[data-id='assetiq'] .dot { fill: var(--night-raised); stroke: var(--c); stroke-width: 2.5; }
+  .pt .lbl { fill: var(--night-ink); font-size: 13px; transition: opacity var(--dur) var(--ease); paint-order: stroke; stroke: var(--night-raised); stroke-width: 4px; stroke-linejoin: round; }
+  .pt[data-group='planned'] .lbl { fill: var(--night-muted); }
+  .pt:hover .dot, .pt:focus-visible .dot, .pt.is-hover .dot { r: 11; }
+  .pt:focus-visible { outline: none; }
+  .pt:focus-visible .hit { stroke: var(--electric); stroke-width: 2; }
+  .pt:hover .lbl, .pt.is-hover .lbl { fill: var(--electric); }
+  .is-querying .pt.is-dim { opacity: 0.25; }
+  .is-querying .pt.is-top .lbl { font-weight: 600; fill: #fff; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 0.8125rem; color: var(--night-muted); padding-inline: var(--space-2); }
+  .legend ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+  .shape { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .shape.filled { background: var(--night-muted); }
+  .shape.ring { border: 2.5px solid var(--night-muted); }
+  .shape.dashed { border: 1.5px dashed var(--night-muted); }
+  .shape.query { background: var(--electric); box-shadow: 0 0 0 3px rgb(34 211 238 / 0.25); }
+
+  .results { display: grid; gap: var(--space-3); }
+  .results-head { font: 500 0.8125rem / 1.4 var(--font-mono); color: var(--night-muted); min-height: 2.8em; }
+  .result-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .result-list a {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); align-items: center;
+    padding: var(--space-3); border-radius: 8px; text-decoration: none; color: var(--night-ink);
+    border: 1px solid transparent; transition: background-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  }
+  .result-list a:hover, .result-list li.is-hover a { background: var(--night-raised); border-color: var(--night-rule); }
+  .result-list a:focus-visible { outline: 3px solid var(--electric); outline-offset: -1px; }
+  .r-title { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 500; }
+  .r-meta { grid-column: 1; font-size: 0.8125rem; color: var(--night-muted); padding-left: calc(10px + var(--space-2)); }
+  .r-score { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: var(--space-2); font: 500 0.8125rem / 1 var(--font-mono); color: var(--electric); }
+  .bar { width: 56px; height: 4px; border-radius: 2px; background: var(--night-rule); overflow: hidden; display: inline-block; }
+  .bar span { display: block; height: 100%; background: var(--electric); transition: width 240ms var(--ease); }
+  .result-list li.is-top a { background: rgb(34 211 238 / 0.07); border-color: rgb(34 211 238 / 0.35); }
+  .result-list li.is-dim a { opacity: 0.45; }
+
+  .method { font-size: 0.8125rem; color: var(--night-muted); max-width: 62rem; line-height: 1.55; }
+
+  @media (max-width: 640px) {
+    .result-list { max-height: none; }
+  }
+  .r-score[hidden] { display: none; }
+  .query-point { display: none; }
+  .is-querying .query-point { display: inline; }
+  .is-querying:not(.show-all) .result-list li.is-dim { display: none; }
+  .result-list li.is-planned-first { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px dashed var(--night-rule); }
+  .more {
+    justify-self: start; min-height: 44px; padding-inline: var(--space-4); border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--night-rule); background: transparent; color: var(--night-ink); font: 500 var(--step--1) / 1 var(--font-sans);
+  }
+  .more[hidden] { display: none; }
+  .more:hover { border-color: var(--electric); }
+  .more:focus-visible { outline: 3px solid var(--electric); outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .pt .lbl, .hints { display: none; }
+    .pt .dot { r: 13; }
+    .pt[data-group='flagship'] .dot { r: 16; }
+    .pt .hit { r: 26; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar span, .pt .dot { transition: none; }
+  }
+</style>
