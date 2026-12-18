@@ -85,3 +85,4 @@ Sources: Daniel's resume (Word file shared Dec 18, 2026), his LinkedIn About sec
 | Humber average of about 92.5 | Not shown | Approved | Master memory, approximate | Omitted: approximate figure, and the resume does not list it |
 | Certifications | Not shown | Pending verification | On LinkedIn, which cannot be read from this environment | Omitted until Daniel confirms the list |
 | Thesis and hero line "I turn raw data into systems that recover money, save time and predict what comes next." | Home | Pending Daniel's review | Copy rewrite | Replaces the Gate 2 thesis |
+| Arrendamex: owner of AI infrastructure governance and implementation; responsible for the Azure ecosystem and AI agent deployment with Microsoft Foundry; implementing a medallion architecture; the automation is a document intelligence process | Home | Approved | Daniel's thread message, Dec 18, 2026 | Publish |
